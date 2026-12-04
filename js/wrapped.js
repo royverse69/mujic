@@ -16,17 +16,17 @@
     const FONT_STACK = `"Circular Std","Spotify Mix",Inter,"Helvetica Neue",Arial,system-ui,sans-serif`;
     const STYLES = {
         contour: {
-            id: 'contour', name: 'Contour', tag: '2026', blurb: 'Globe & topographic lines that move with your music.', animated: true,
+            id: 'contour', name: 'Contour', tag: '2026', blurb: 'The 2026 look: dark, grainy, liquid contour art coloured by your top song.', animated: true, grain: 0.16,
             palettes: [
-                { bg: ['#06150d', '#0c2a1a'], fg: '#f4ffe9', sub: '#9fd6a8', accent: '#1ed760', line: '#58f08a', ink: '#04140a' },
-                { bg: ['#0a0f24', '#162a5c'], fg: '#eef3ff', sub: '#9db4f2', accent: '#7fa2ff', line: '#6e8fe8', ink: '#07102b' },
-                { bg: ['#1b0a14', '#3d1330'], fg: '#fff0f7', sub: '#e8a1c6', accent: '#ff6fb1', line: '#f0569e', ink: '#2a0a1d' },
-                { bg: ['#f1efe4', '#dfe9d2'], fg: '#0a2a15', sub: '#3f6b4b', accent: '#14a84b', line: '#2c8a4e', ink: '#f1efe4' },
-                { bg: ['#1c1405', '#3a2b08'], fg: '#fff7e0', sub: '#e0c070', accent: '#ffc933', line: '#e8b320', ink: '#241a04' }
+                { bg: ['#0d0b16', '#0d0b16'], fg: '#ffffff', sub: '#c4bfe0', accent: '#f98a6f', line: '#a3a3ff', ink: '#0d0b16', ramp: ['#ff7a45', '#ff3d9a', '#8a5bff', '#2f8cff', '#2ee6c5', '#b6ff4d'] },
+                { bg: ['#0a120e', '#0a120e'], fg: '#f4fff0', sub: '#b4dcbd', accent: '#d4f26b', line: '#1ed760', ink: '#0a120e', ramp: ['#c8ff4d', '#1ed760', '#2ee6c5', '#2f8cff', '#8a5bff', '#ff3d9a'] },
+                { bg: ['#160a12', '#160a12'], fg: '#fff4f8', sub: '#f0bad0', accent: '#ff8a73', line: '#ff5fa2', ink: '#160a12', ramp: ['#ff5fa2', '#ff7a45', '#ffd35c', '#b6ff4d', '#2ee6c5', '#8a5bff'] },
+                { bg: ['#0a0f1d', '#0a0f1d'], fg: '#f0f6ff', sub: '#b2c4f2', accent: '#a3a3ff', line: '#58c8ff', ink: '#0a0f1d', ramp: ['#58c8ff', '#6c7bff', '#c25bff', '#ff5fa2', '#ffb35c', '#e7f6ff'] },
+                { bg: ['#14100a', '#14100a'], fg: '#fff7ec', sub: '#e8cba2', accent: '#ffb35c', line: '#ff7a45', ink: '#14100a', ramp: ['#ff7a45', '#ffd35c', '#b6ff4d', '#2ee6c5', '#2f8cff', '#ff3d9a'] }
             ]
         },
         mixtape: {
-            id: 'mixtape', name: 'Mixtape', tag: '2025', blurb: 'A visual mixtape: paper, tape and bold type.', animated: true,
+            id: 'mixtape', grain: 0.14, name: 'Mixtape', tag: '2025', blurb: 'A visual mixtape: paper, tape and bold type.', animated: true,
             palettes: [
                 { bg: ['#f3efe2', '#f3efe2'], fg: '#0f6b34', sub: '#4d7a5c', accent: '#1ed760', line: '#0f6b34', ink: '#06210f' },
                 { bg: ['#101010', '#101010'], fg: '#d8ff6a', sub: '#a8c85a', accent: '#d8ff6a', line: '#3a4a12', ink: '#101010' },
@@ -36,7 +36,7 @@
             ]
         },
         volume: {
-            id: 'volume', name: 'Full Volume', tag: '2024', blurb: 'Loud colour, glowing blobs and live equaliser bars.', animated: true,
+            id: 'volume', grain: 0.11, name: 'Full Volume', tag: '2024', blurb: 'Loud colour, glowing blobs and live equaliser bars.', animated: true,
             palettes: [
                 { bg: ['#12010a', '#2a0420'], fg: '#ffffff', sub: '#ffb3dc', accent: '#ff4fa3', line: '#ff8a3d', ink: '#1a0212' },
                 { bg: ['#0a0126', '#1c0a5e'], fg: '#ffffff', sub: '#c7b8ff', accent: '#8f6bff', line: '#3de0ff', ink: '#0a0126' },
@@ -46,7 +46,7 @@
             ]
         },
         classic: {
-            id: 'classic', name: 'Classic', tag: '2020–21', blurb: 'Flat duotone colour with big geometric shapes.', animated: false,
+            id: 'classic', grain: 0.08, name: 'Classic', tag: '2020–21', blurb: 'Flat duotone colour with big geometric shapes.', animated: false,
             palettes: [
                 { bg: ['#1db954', '#1db954'], fg: '#0b0b0b', sub: '#0b3d1c', accent: '#f037a5', line: '#f037a5', ink: '#ffffff' },
                 { bg: ['#f037a5', '#f037a5'], fg: '#1a0a2e', sub: '#5a0a38', accent: '#450af5', line: '#450af5', ink: '#ffffff' },
@@ -66,6 +66,8 @@
     const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
     const hourLabel = h => `${((h + 11) % 12) + 1} ${h < 12 ? 'AM' : 'PM'}`;
 
+    const HEAD_FAMILY = `Figtree,"Plus Jakarta Sans","Circular Std","Spotify Mix",Inter,"Helvetica Neue",Arial,system-ui,sans-serif`;
+    const headState = { ok: false };
     function setFont(c, size, weight, family = FONT_STACK) { c.font = `${weight} ${Math.round(size)}px ${family}`; }
     function wrap(c, str, maxW) {
         const words = String(str).split(/\s+/).filter(Boolean); const lines = []; let line = '';
@@ -78,11 +80,13 @@
     }
     /* Draws text, shrinking until it fits `maxLines` lines. Returns the y just below the block. */
     function text(c, str, x, y, o = {}) {
-        const { size = 48, weight = 800, color = '#fff', align = 'left', max = W - PAD * 2, lines = 1, lh = 1.08, alpha = 1, upper = false, minScale = 0.5, ls = 0 } = o;
+        const { size = 48, weight = 800, color = '#fff', align = 'left', max: maxIn = W - PAD * 2, lines = 1, lh = 1.08, alpha = 1, upper = false, minScale = 0.5, ls = 0, family = FONT_STACK, sq = 1, stroke = null, fillStyle = null } = o;
+        let max = maxIn / sq;
+        c.save(); if (sq !== 1) { c.translate(x, 0); c.scale(sq, 1); x = 0; }
         let s = upper ? String(str).toUpperCase() : String(str);
         let fs = size, rows;
         for (;;) {
-            setFont(c, fs, weight);
+            setFont(c, fs, weight, family);
             try { c.letterSpacing = `${ls}px`; } catch (_) {}
             rows = wrap(c, s, max);
             const widest = Math.max(...rows.map(r => c.measureText(r).width));
@@ -90,10 +94,12 @@
             fs -= 2;
         }
         if (rows.length > lines) { rows = rows.slice(0, lines); let last = rows[lines - 1]; while (last.length > 1 && c.measureText(last + '…').width > max) last = last.slice(0, -1); rows[lines - 1] = last.replace(/[\s.,;:!-]+$/, '') + '…'; }
-        c.save(); c.globalAlpha *= alpha; c.fillStyle = color; c.textAlign = align; c.textBaseline = 'alphabetic';
-        rows.forEach((r, i) => c.fillText(r, x, y + fs * 0.82 + i * fs * lh));
+        c.save(); c.globalAlpha *= alpha; c.fillStyle = fillStyle ? fillStyle(rows, fs, x, y) : color; c.textAlign = align; c.textBaseline = 'alphabetic';
+        if (stroke) { c.lineJoin = 'round'; c.lineWidth = stroke.w; c.strokeStyle = stroke.color; }
+        rows.forEach((r, i) => { const yy = y + fs * 0.82 + i * fs * lh; if (stroke) c.strokeText(r, x, yy); if (!stroke || !stroke.only) c.fillText(r, x, yy); });
         c.restore();
         try { c.letterSpacing = '0px'; } catch (_) {}
+        c.restore();
         return y + fs * 0.82 + (rows.length - 1) * fs * lh + fs * 0.3;
     }
     const reveal = (c, p, i, fn, dy = 46) => { const r = ease(p * 1.35 - i * 0.14); if (r <= 0) return; c.save(); c.globalAlpha *= r; c.translate(0, (1 - r) * dy); fn(r); c.restore(); };
@@ -169,32 +175,165 @@
         for (let i = 0; i < Math.round(w * h / 380); i++) { g.fillStyle = r() > 0.5 ? 'rgba(0,0,0,.07)' : 'rgba(255,255,255,.08)'; g.fillRect(r() * w, r() * h, 1.6, 1.6); }
         grainCache.set(key, cv); return cv;
     }
+    const mix = (a, b, t) => { const pa = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(a), pb = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(b); if (!pa || !pb) return b; const v = i => Math.round(parseInt(pa[i], 16) + (parseInt(pb[i], 16) - parseInt(pa[i], 16)) * clamp(t)).toString(16).padStart(2, '0'); return `#${v(1)}${v(2)}${v(3)}`; };
+    const rampAt = (ramp, u) => { const x = clamp(u) * (ramp.length - 1), i = Math.min(ramp.length - 2, Math.floor(x)); return mix(ramp[i], ramp[i + 1], x - i); };
+    const hsl2hex = (h, s, l) => { h = ((h % 360) + 360) % 360; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return '#' + [f(0), f(8), f(4)].map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join(''); };
+    const FLUID_DEFAULT = ['#ff7a45', '#ff3d9a', '#8a5bff', '#2f8cff', '#2ee6c5', '#b6ff4d'];
+
+    let noiseTile = null;
+    function noise() {
+        if (noiseTile) return noiseTile;
+        const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d'), img = g.createImageData(512, 512), rd = rng(1337);
+        for (let i = 0; i < img.data.length; i += 4) { const v = Math.floor(rd() * 256); img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+        g.putImageData(img, 0, 0); return (noiseTile = cv);
+    }
+    /* Film grain + vignette — the printed-poster texture of the 2026 look. Drawn into the background layer only. */
+    function finish(c, pal, style, t, animated) {
+        const dark = !isLight(pal);
+        const vg = c.createRadialGradient(W / 2, H / 2, H * 0.32, W / 2, H / 2, H * 0.78); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, dark ? 'rgba(0,0,0,.42)' : 'rgba(40,20,0,.16)');
+        c.fillStyle = vg; c.fillRect(0, 0, W, H);
+        const pat = c.createPattern(noise(), 'repeat'); if (!pat) return;
+        const jx = animated ? (Math.floor(t * 12) * 97) % 512 : 0, jy = animated ? (Math.floor(t * 12) * 61) % 512 : 0;
+        try { pat.setTransform(new DOMMatrix().translate(jx, jy).scale(2)); } catch (_) {}
+        c.save(); c.globalAlpha = style.grain || 0.1; c.fillStyle = pat; c.fillRect(0, 0, W, H); c.restore();
+    }
+    const MONO = `ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace`;
+    function coords(seed) { const r = rng(seed * 7 + 1); const la = 8 + r() * 52, lo = 5 + r() * 160; return `${la.toFixed(3)}°N  ${lo.toFixed(3)}°${r() > 0.5 ? 'E' : 'W'}`; }
+    /* Soft drop shadow without shadowBlur (which is very slow on phones): a few stacked translucent shapes. */
+    function fakeShadow(c, x, y, w, h, r, spread = 34, alpha = 0.3, dy = 22) {
+        c.save();
+        for (let i = 5; i >= 1; i--) { const g = spread * i / 5; c.fillStyle = `rgba(0,0,0,${(alpha / 5).toFixed(3)})`; roundRect(c, x - g, y - g + dy, w + g * 2, h + g * 2, r + g); c.fill(); }
+        c.restore();
+    }
+    function fakeShadowCircle(c, cx, cy, rad, spread = 34, alpha = 0.3, dy = 22) {
+        c.save(); for (let i = 5; i >= 1; i--) { c.fillStyle = `rgba(0,0,0,${(alpha / 5).toFixed(3)})`; c.beginPath(); c.arc(cx, cy + dy, rad + spread * i / 5, 0, Math.PI * 2); c.fill(); } c.restore();
+    }
+
+    /* ---- artwork-driven colour: the card background follows the song/artist the card is about ---- */
+    const artState = new Map(); // key -> { img, theme, wall }
+    function dominant(img) {
+        try {
+            const cv = document.createElement('canvas'); cv.width = cv.height = 24; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, 24, 24);
+            const d = g.getImageData(0, 0, 24, 24).data, bins = Array.from({ length: 12 }, () => ({ w: 0, r: 0, g: 0, b: 0 }));
+            for (let i = 0; i < d.length; i += 4) {
+                const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2, dl = mx - mn;
+                if (dl < 0.08 || l < 0.1 || l > 0.93) continue; const s = dl / (1 - Math.abs(2 * l - 1));
+                let h = mx === r ? ((gg - b) / dl) % 6 : mx === gg ? (b - r) / dl + 2 : (r - gg) / dl + 4; h = ((h * 60) + 360) % 360;
+                const w = s * (1 - Math.abs(l - 0.5)) + 0.05, bn = bins[Math.floor(h / 30) % 12]; bn.w += w; bn.r += d[i] * w; bn.g += d[i + 1] * w; bn.b += d[i + 2] * w;
+            }
+            const order = bins.map((b, i) => ({ ...b, i })).filter(b => b.w > 0).sort((a, b) => b.w - a.w); if (!order.length) return null;
+            const hueOf = b => { const r = b.r / b.w / 255, g = b.g / b.w / 255, bl = b.b / b.w / 255, mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), dl = mx - mn || 1e-6; let h = mx === r ? ((g - bl) / dl) % 6 : mx === g ? (bl - r) / dl + 2 : (r - g) / dl + 4; return ((h * 60) + 360) % 360; };
+            const picks = []; for (const b of order) { const h = hueOf(b); if (picks.every(p => Math.min(Math.abs(p.h - h), 360 - Math.abs(p.h - h)) >= 45)) picks.push({ h, w: b.w }); if (picks.length === 3) break; }
+            while (picks.length < 3) picks.push({ h: picks[picks.length - 1].h + 60 + picks.length * 20 });
+            const [a, b, c] = picks;
+            return [hsl2hex(a.h, 0.85, 0.6), hsl2hex(b.h, 0.8, 0.62), hsl2hex(c.h, 0.78, 0.66), hsl2hex(a.h + 35, 0.9, 0.58), hsl2hex(b.h - 40, 0.85, 0.6), hsl2hex(c.h + 50, 0.8, 0.7)];
+        } catch (_) { return null; } // cross-origin art that is not CORS-readable: fall back to the preset colours
+    }
+    function blurred(img) { // two-step downscale/upscale = a very cheap, smooth blur
+        const a = document.createElement('canvas'); a.width = 36; a.height = 64; const g = a.getContext('2d'); g.imageSmoothingQuality = 'high';
+        const s = Math.max(36 / img.naturalWidth, 64 / img.naturalHeight); g.drawImage(img, (36 - img.naturalWidth * s) / 2, (64 - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
+        const b = document.createElement('canvas'); b.width = 144; b.height = 256; const g2 = b.getContext('2d'); g2.imageSmoothingQuality = 'high'; g2.drawImage(a, 0, 0, 144, 256); return b;
+    }
+    function artFor(key) {
+        const img = imgCache.get(key); if (!img) return null;
+        let e = artState.get(key); if (e && e.img === img) return e;
+        e = { img, theme: dominant(img), wall: null }; try { e.wall = blurred(img); } catch (_) {} artState.set(key, e); return e;
+    }
+    function wallKey(slide) {
+        const k = slide.kind;
+        if (k === 'first') return 'first'; if (k === 'artist1' || k === 'artists') return 'artist:0'; if (k === 'card') return `artist:${slide.rank}`; return 'song:0';
+    }
+    const ART_STYLES = new Set(['contour', 'volume']);
+    function palFor(style, slide) {
+        const base = style.palettes[(slide.index + (String(slide.kind).startsWith('share') ? 1 : 0)) % style.palettes.length];
+        if (!ART_STYLES.has(style.id)) return base;
+        let e = artFor(wallKey(slide)); if (!e && wallKey(slide) !== 'song:0') e = artFor('song:0'); if (!e) return base;
+        const pal = { ...base, wall: e.wall };
+        if (e.theme) { pal.ramp = e.theme; pal.accent = e.theme[0]; pal.line = e.theme[1]; pal.sub = mix('#ffffff', e.theme[1], 0.4); pal.bg = [mix('#0b0a10', e.theme[1], 0.1), mix('#0b0a10', e.theme[1], 0.1)]; }
+        return pal;
+    }
+    function drawWall(c, pal, alpha) {
+        if (!pal.wall) return; c.save(); c.globalAlpha = alpha; c.drawImage(pal.wall, 0, 0, W, H); c.globalAlpha = 1; c.fillStyle = 'rgba(8,6,14,.5)'; c.fillRect(0, 0, W, H); c.restore();
+    }
+
+    /* ---- iridescent "liquid contour" art used on the share cards (rings warped like the 2026 artwork) ---- */
+    function fluid(c, x, y, w, h, t, seed, colors, level) {
+        const r = rng(seed * 13 + 5), cx = x + w * (0.3 + r() * 0.4), cy = y + h * (0.35 + r() * 0.3), f = [r() * 6, r() * 6, r() * 6], n = 24, maxR = Math.hypot(w, h) * 0.78;
+        c.fillStyle = mix(colors[0], '#000000', 0.55); c.fillRect(x, y, w, h);
+        for (let k = 0; k < n; k++) {
+            const u = k / (n - 1), R = maxR * (1 - u * 0.97); c.beginPath();
+            for (let i = 0; i <= 100; i++) {
+                const a = i / 100 * Math.PI * 2, rr = R * (1 + 0.15 * Math.sin(2 * a + f[0] + t * 0.3 + u * 3) + 0.09 * Math.sin(3 * a + f[1] - t * 0.25 + u * 5) + 0.05 * Math.sin(6 * a + f[2] + t * 0.4) + level * 0.06 * Math.sin(5 * a + k));
+                const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.86; i ? c.lineTo(px, py) : c.moveTo(px, py);
+            }
+            c.closePath(); const col = rampAt(colors, (k * 0.17) % 1); c.fillStyle = k % 2 ? mix(col, '#ffffff', 0.18) : mix(col, '#000000', 0.12); c.fill();
+            c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = 2; c.stroke();
+        }
+    }
+    /* ---- 2026 intro: glowing sound-wave arcs rising from the logo, reactive to the music ---- */
+    function waveArcs(c, t, audio, colors) {
+        const cx = W / 2, cy = 760, n = 8, bins = audio.bins;
+        for (let k = n - 1; k >= 0; k--) {
+            const u = k / (n - 1), lvl = bins ? bins[Math.min(bins.length - 1, k * 2)] / 255 : audio.level * 0.9 + 0.12 * Math.sin(t * 2.1 + k);
+            const half = 130 + u * 340 + lvl * 34, yy = cy - 90 - u * 470 - lvl * 26, sag = 70 + u * 60, lw = 40 - u * 18;
+            const g = c.createLinearGradient(cx - half, 0, cx + half, 0); g.addColorStop(0, colors[1]); g.addColorStop(0.5, colors[0]); g.addColorStop(1, colors[1]);
+            c.lineCap = 'round'; c.beginPath(); c.moveTo(cx - half, yy + sag); c.quadraticCurveTo(cx, yy - sag, cx + half, yy + sag);
+            c.strokeStyle = g; c.globalAlpha = 0.16; c.lineWidth = lw * 2.6; c.stroke(); c.globalAlpha = 0.34; c.lineWidth = lw * 1.5; c.stroke(); c.globalAlpha = 1; c.lineWidth = lw; c.stroke();
+        }
+    }
+    /* Small, data-driven print details per style. They make each card feel designed rather than generated. */
+    function details(c, pal, style, slide, rep, total) {
+        if (slide.kind === 'intro' && style.id === 'contour') return;
+        const fg = pal.fg, no = String(slide.index + 1).padStart(2, '0'), of = String(total).padStart(2, '0');
+        const tiny = (str, x, y, o = {}) => text(c, str, x, y, { size: 22, weight: 600, color: fg, alpha: 0.6, ls: 3, family: MONO, ...o });
+        if (style.id === 'contour') {
+            c.save(); c.strokeStyle = rgba(fg, 0.26); c.lineWidth = 2;
+            for (let y = 260; y < 1780; y += 28) { const major = ((y - 260) / 28) % 5 === 0; c.beginPath(); c.moveTo(0, y); c.lineTo(major ? 30 : 15, y); c.moveTo(W, y); c.lineTo(W - (major ? 30 : 15), y); c.stroke(); }
+            c.restore();
+            tiny(`${no} / ${of}`, W - PAD, 238, { align: 'right', max: 260 });
+            if (!String(slide.kind).startsWith('share')) { tiny(coords(slide.seed), PAD, 1768, { max: 520 }); tiny(`ELEV. ${fmt(rep.minutes)} MIN`, W - PAD, 1768, { align: 'right', max: 420 }); }
+        } else if (style.id === 'mixtape') {
+            tiny(`SIDE A · TRACK ${no}`, PAD, 96, { alpha: 0.75 }); tiny('C-60 · TYPE II', W - PAD, 96, { align: 'right', alpha: 0.75, max: 360 });
+            c.save(); c.fillStyle = rgba(fg, 0.4); for (let x = PAD; x < W - PAD; x += 28) { c.beginPath(); c.arc(x, 132, 3, 0, Math.PI * 2); c.fill(); } c.restore();
+        } else if (style.id === 'volume') {
+            c.save(); c.translate(W - PAD - 130, 250); c.rotate(0.12); c.fillStyle = pal.accent; roundRect(c, -130, -30, 260, 60, 30); c.fill(); text(c, `NO. ${no}`, 0, -17, { size: 30, weight: 900, color: pal.ink, align: 'center', max: 220, ls: 2 }); c.restore();
+        } else {
+            tiny(`No. ${no}`, W - PAD, 240, { align: 'right', alpha: 0.8, max: 260 });
+        }
+    }
+
     const PAINTERS = {
         contour(c, pal, t, audio, seed, slide) {
-            const g = c.createLinearGradient(0, 0, W * 0.3, H); g.addColorStop(0, pal.bg[0]); g.addColorStop(1, pal.bg[1]); c.fillStyle = g; c.fillRect(0, 0, W, H);
-            const r = rng(seed * 31 + 7); const bump = audio.level * 26;
-            const centers = [[W * (0.15 + r() * 0.5), H * (0.18 + r() * 0.2), 0], [W * (0.55 + r() * 0.4), H * (0.62 + r() * 0.2), 2.1], [W * (0.1 + r() * 0.3), H * (0.9 + r() * 0.08), 4.2]];
-            centers.forEach(([cx, cy, ph], ci) => {
-                const f1 = r() * 6, f2 = r() * 6, f3 = r() * 6;
-                for (let k = 1; k <= 16; k++) {
-                    const R = 70 + k * 58; c.beginPath();
-                    for (let s = 0; s <= 120; s++) {
-                        const a = s / 120 * Math.PI * 2;
-                        const rr = R * (1 + 0.1 * Math.sin(3 * a + f1 + t * 0.22 + ph) + 0.06 * Math.sin(5 * a + f2 - t * 0.17) + 0.035 * Math.sin(8 * a + f3 + t * 0.3)) + bump * Math.sin(4 * a + k * 0.6 + t);
-                        const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.9;
-                        s ? c.lineTo(px, py) : c.moveTo(px, py);
-                    }
-                    c.closePath(); c.strokeStyle = rgba(pal.line, k % 4 === 0 ? 0.5 : 0.2 + (ci === 0 ? 0.08 : 0)); c.lineWidth = k % 4 === 0 ? 3.4 : 2; c.stroke();
+            /* 2026: a near-black field, the song's own artwork blurred underneath, glowing morphing elevation bands that
+               blend from neon core to background, and fine contour lines. The intro is the glowing sound-wave arcs. */
+            const bg = pal.bg[0]; c.fillStyle = bg; c.fillRect(0, 0, W, H);
+            drawWall(c, pal, slide?.kind === 'intro' ? 0.4 : 0.55);
+            const ramp = pal.ramp || FLUID_DEFAULT;
+            if (slide?.kind === 'intro') { const g = c.createRadialGradient(W / 2, 700, 40, W / 2, 700, 900); g.addColorStop(0, rgba(ramp[1], 0.22)); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); waveArcs(c, t, audio, pal.wall ? [ramp[0], ramp[1]] : ['#62ff7c', '#7b5cff']); return; }
+            const r = rng(seed * 31 + 7), bins = audio.bins, lvl = audio.level, share = String(slide?.kind).startsWith('share');
+            const sector = a => { if (!bins) return lvl * 0.7 + 0.12 * Math.sin(a * 3 + t * 1.6); const i = Math.floor(((a / (Math.PI * 2)) % 1 + 1) % 1 * 14); return bins[i] / 255; };
+            const blobs = share ? [] : [
+                { cx: W * (0.1 + r() * 0.8), cy: -150 + r() * 120, R: 430, ph: 0 },
+                { cx: W * (0.15 + r() * 0.7), cy: H + 110 + r() * 80, R: 520, ph: 2.3 }
+            ];
+            const shape = (cx, cy, R, ph, k, n, f) => {
+                c.beginPath();
+                for (let i = 0; i <= 110; i++) {
+                    const a = i / 110 * Math.PI * 2;
+                    const rr = R * (1 + 0.11 * Math.sin(3 * a + f[0] + t * 0.22 + ph) + 0.065 * Math.sin(5 * a + f[1] - t * 0.17) + 0.035 * Math.sin(8 * a + f[2] + t * 0.3) + sector(a) * 0.1 * (k / n));
+                    const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.92; i ? c.lineTo(px, py) : c.moveTo(px, py);
                 }
+                c.closePath();
+            };
+            blobs.forEach(bl => {
+                const f = [r() * 6, r() * 6, r() * 6], n = 12;
+                for (let k = 0; k < n; k++) {
+                    const u = k / (n - 1), R = bl.R * (1 - u * 0.86);
+                    shape(bl.cx, bl.cy, R, bl.ph, k, n, f);
+                    c.fillStyle = mix(bg, rampAt(ramp, 1 - u), 0.05 + Math.pow(u, 2.1) * 0.9); c.fill(); c.strokeStyle = rgba(bg, 0.55); c.lineWidth = 3; c.stroke();
+                }
+                for (let k = 1; k <= 8; k++) { shape(bl.cx, bl.cy, bl.R * (1 + k * 0.11), bl.ph, n, n, f); c.strokeStyle = rgba(ramp[1], Math.max(0.03, 0.3 - k * 0.03)); c.lineWidth = k % 3 === 0 ? 3 : 1.8; c.stroke(); }
             });
-            if (slide?.globe) { // wireframe globe
-                const gx = W - 300, gy = 420, gr = 250, spin = t * 0.35;
-                c.save(); c.strokeStyle = rgba(pal.accent, 0.7); c.lineWidth = 3;
-                c.beginPath(); c.arc(gx, gy, gr, 0, Math.PI * 2); c.stroke();
-                for (let i = 0; i < 6; i++) { const rx = Math.abs(Math.cos(spin + i * Math.PI / 6)) * gr; c.beginPath(); c.ellipse(gx, gy, Math.max(2, rx), gr, 0, 0, Math.PI * 2); c.stroke(); }
-                for (let i = -2; i <= 2; i++) { const yy = gy + i * gr / 3, rx = Math.sqrt(Math.max(0, gr * gr - (i * gr / 3) ** 2)); c.beginPath(); c.ellipse(gx, yy, rx, rx * 0.12, 0, 0, Math.PI * 2); c.stroke(); }
-                c.restore();
-            }
         },
         mixtape(c, pal, t, audio, seed) {
             c.fillStyle = pal.bg[0]; c.fillRect(0, 0, W, H);
@@ -219,6 +358,7 @@
         },
         volume(c, pal, t, audio, seed) {
             const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, pal.bg[0]); g.addColorStop(1, pal.bg[1]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+            drawWall(c, pal, 0.45);
             const r = rng(seed * 13 + 5);
             [[pal.accent, 0.55], [pal.line, 0.4], [pal.accent, 0.35]].forEach(([col, a], i) => {
                 const x = W * (0.2 + r() * 0.6) + Math.sin(t * 0.4 + i * 2) * 70, y = H * (0.12 + i * 0.34 + r() * 0.1) + Math.cos(t * 0.35 + i) * 60, rad = 420 + audio.level * 90;
@@ -330,155 +470,246 @@
         push('status', { dur: 6500, alt: `Your sound status is ${rep.status.name}` });
         push('book', { dur: 6500, alt: `Your year as a book: ${rep.book}` });
         rep.artists.slice(0, 5).forEach((a, i) => push('card', { rank: i, dur: 5200, alt: `Trading card ${i + 1}: ${a.name}` }));
-        push('summary', { dur: 12000, alt: 'Your year in music summary' });
+        push('share1', { dur: 9000, alt: 'Your Wrapped card: top artists, songs and minutes' }); push('share2', { dur: 9000, alt: 'Your Wrapped card: top artist, song and album' }); push('share3', { dur: 12000, alt: 'Your Wrapped card: listening age, sound status and year as a book' });
         S.forEach((s, i) => { s.index = i; s.seed = 3 + i * 5; });
         return S;
     }
 
-    /* ------------------------------------------------------------------ slide renderer */
-    function drawSlide(c, slide, rep, style, ctx2) {
-        const { t, p, audio, imgs } = ctx2;
-        const pal = style.palettes[(slide.index + (slide.kind === 'summary' ? 1 : 0)) % style.palettes.length];
+    /* ------------------------------------------------------------------ slide renderer (two layers: background + foreground) */
+    const CARD = { x: PAD, y: 300, w: W - PAD * 2, h: 1400, r: 30, art: 640 };
+    const CARD_ACCENT = ['#f98a6f', '#a3a3ff', '#d4f26b'];
+    const isShare = slide => String(slide.kind).startsWith('share');
+    function cardPanel(pal) { return pal.id === 'contour' ? '#181818' : isLight(pal) ? mix(pal.bg[0], '#ffffff', 0.6) : mix(pal.bg[0], '#000000', 0.55); }
+    const setup = (c, ctx2) => { c.save(); c.setTransform(ctx2.scale, 0, 0, ctx2.scale, 0, 0); c.imageSmoothingQuality = 'high'; };
+
+    function drawBackground(c, slide, rep, style, ctx2) {
+        const { t, audio } = ctx2, total = ctx2.total || 19, pal = palFor(style, slide); pal.id = style.id;
+        setup(c, ctx2);
+        PAINTERS[style.id](c, pal, t, audio, slide.seed, slide);
+        if (isShare(slide)) {
+            const { x, y, w, h, r, art } = CARD; fakeShadow(c, x, y, w, h, r, 40, 0.4, 26);
+            c.save(); roundRect(c, x, y, w, h, r); c.clip(); c.fillStyle = cardPanel(pal); c.fillRect(x, y, w, h);
+            c.save(); c.beginPath(); c.rect(x, y, w, art); c.clip();
+            const colors = pal.ramp || [pal.accent, pal.line, mix(pal.accent, '#ffffff', 0.45), mix(pal.line, '#000000', 0.35), pal.fg, pal.accent];
+            fluid(c, x, y, w, art, t, slide.seed, colors, audio.level); c.restore(); c.restore();
+        }
+        details(c, pal, style, slide, rep, total);
+        finish(c, pal, style, t, style.animated && !ctx2.still);
+        c.restore();
+    }
+
+    function drawForeground(c, slide, rep, style, ctx2) {
+        const { t, p, imgs } = ctx2, pal = palFor(style, slide); pal.id = style.id;
         const fg = pal.fg, sub = pal.sub, light = isLight(pal);
         const small = contrast(pal.accent, pal.bg[0]) >= 3 ? pal.accent : pal.fg; // accent for small text only when it stays readable
-        c.save(); c.setTransform(ctx2.scale, 0, 0, ctx2.scale, 0, 0);
-        PAINTERS[style.id](c, pal, t, audio, slide.seed, slide);
-        drawBrand(c, pal, light);
-        text(c, `${rep.year}`, W - PAD, 176, { size: 44, weight: 800, color: fg, align: 'right', max: 300, alpha: 0.9 });
+        const isC = style.id === 'contour', ramp = pal.ramp || [pal.accent, pal.line, pal.fg];
+        const classic = style.id === 'classic', heavy = classic ? 900 : 800;
+        const radius = style.id === 'mixtape' ? 14 : style.id === 'volume' ? 56 : classic ? 0 : isC ? 12 : 36;
+        const head = (size, o = {}) => ({ size, weight: heavy, family: isC ? HEAD_FAMILY : FONT_STACK, ...o });
+        setup(c, ctx2);
+        const K = slide.kind;
+        if (!(isC && K === 'intro')) drawBrand(c, pal, light);
+        if (!(isC && K === 'intro')) text(c, `${rep.year}`, W - PAD, 176, { size: 44, weight: 800, color: fg, align: 'right', max: 300, alpha: 0.9 });
         const kicker = (str, y = 330) => reveal(c, p, 0, () => text(c, str, PAD, y, { size: 44, weight: 700, color: sub, max: W - PAD * 2, lines: 2, lh: 1.15 }));
         const art = key => imgs.get(key) || null;
-        const classic = style.id === 'classic', radius = style.id === 'mixtape' ? 14 : style.id === 'volume' ? 56 : classic ? 0 : 36;
-        const heavy = classic ? 900 : 800;
-        const K = slide.kind;
+        const rule = (y, a = 0.2) => { c.fillStyle = rgba(fg, a); c.fillRect(PAD, y, W - PAD * 2, 2); };
+        const plate = (img, x, y, w, h, rd, seed) => {
+            fakeShadow(c, x, y, w, h, rd, 36, 0.35, 24); drawArt(c, img, x, y, w, h, rd, seed, pal);
+            if (isC) { c.save(); c.strokeStyle = rgba(fg, 0.5); c.lineWidth = 2; const g = 20, L = 34; [[x - g, y - g, 1, 1], [x + w + g, y - g, -1, 1], [x - g, y + h + g, 1, -1], [x + w + g, y + h + g, -1, -1]].forEach(([cx, cy, sx, sy]) => { c.beginPath(); c.moveTo(cx + sx * L, cy); c.lineTo(cx, cy); c.lineTo(cx, cy + sy * L); c.stroke(); }); c.restore(); }
+        };
+        const emblem = (cx, cy, R, seedStr) => {
+            const r = rng(hash(seedStr)), f = [r() * 6, r() * 6, r() * 6], n = 9;
+            for (let k = 0; k < n; k++) {
+                const u = k / (n - 1), RR = R * (1 - u * 0.82); c.beginPath();
+                for (let i = 0; i <= 80; i++) { const a = i / 80 * Math.PI * 2, rr = RR * (1 + 0.1 * Math.sin(3 * a + f[0] + 1) + 0.06 * Math.sin(5 * a + f[1]) + 0.03 * Math.sin(8 * a + f[2])); const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr; i ? c.lineTo(px, py) : c.moveTo(px, py); }
+                c.closePath(); c.fillStyle = rampAt(ramp, 1 - u); c.fill(); c.strokeStyle = rgba(pal.bg[0], 0.5); c.lineWidth = 3; c.stroke();
+            }
+        };
+        const logoDot = (x, y, d, col) => { drawSpotifyMark(c, x, y, d, col, cardPanel(pal)); };
 
         if (K === 'intro') {
-            reveal(c, p, 0, () => text(c, 'Your', PAD, 560, { size: 120, weight: heavy, color: fg }));
-            reveal(c, p, 1, () => text(c, String(rep.year), PAD - 8, 650, { size: 430, weight: 900, color: pal.accent, max: W - PAD * 2 + 8, ls: -14 }));
-            reveal(c, p, 2, () => text(c, 'Wrapped', PAD, 1080, { size: 220, weight: 900, color: fg, max: W - PAD * 2, ls: -6 }));
-            reveal(c, p, 3, () => text(c, rep.sample ? 'A sample of what your year could look like.' : 'Your year in music, in one story.', PAD, 1380, { size: 52, weight: 600, color: sub, lines: 2, max: 800 }));
+            if (isC) {
+                reveal(c, p, 0, () => { fakeShadowCircle(c, W / 2, 760, 88, 30, 0.35, 10); drawSpotifyMark(c, W / 2 - 88, 672, 176, '#1ed760', '#0b0b0b'); }, 20);
+                reveal(c, p, 1, () => text(c, String(rep.year), W / 2, 900, { ...head(190), color: '#fff', align: 'center', max: W - PAD * 2, ls: -4 }));
+                reveal(c, p, 2, () => text(c, 'Wrapped', W / 2, 1100, { ...head(190), color: '#fff', align: 'center', max: W - PAD * 2, ls: -4 }));
+                reveal(c, p, 3, () => { text(c, rep.sample ? 'Sample preview' : 'Wrapped is ready', W / 2, 1380, { size: 44, weight: 800, color: '#fff', align: 'center' }); text(c, 'Your year in audio is waiting.', W / 2, 1450, { size: 34, weight: 500, color: 'rgba(255,255,255,.62)', align: 'center' }); });
+                reveal(c, p, 4, () => { c.fillStyle = '#cdb8ff'; roundRect(c, W / 2 - 250, 1560, 500, 118, 59); c.fill(); text(c, 'Let’s go  →', W / 2, 1596, { size: 42, weight: 800, color: '#1b1230', align: 'center', max: 440 }); });
+            } else {
+                reveal(c, p, 0, () => text(c, 'Your', PAD, 560, { size: 120, weight: heavy, color: fg }));
+                reveal(c, p, 1, () => text(c, String(rep.year), PAD - 8, 650, { size: 430, weight: 900, color: pal.accent, max: W - PAD * 2 + 8, ls: -14 }));
+                reveal(c, p, 2, () => text(c, 'Wrapped', PAD, 1080, { size: 220, weight: 900, color: fg, max: W - PAD * 2, ls: -6 }));
+                reveal(c, p, 3, () => text(c, rep.sample ? 'A sample of what your year could look like.' : 'Your year in music, in one story.', PAD, 1380, { size: 52, weight: 600, color: sub, lines: 2, max: 800 }));
+            }
         } else if (K === 'first') {
             kicker('Let’s start at the very beginning');
-            reveal(c, p, 1, () => drawArt(c, art('first'), (W - 700) / 2, 560, 700, 700, radius, rep.first.t, pal));
-            reveal(c, p, 2, () => { const y2 = text(c, rep.first.t, PAD, 1330, { size: 76, weight: heavy, color: fg, lines: 2 }); text(c, rep.first.a, PAD, y2 + 8, { size: 50, weight: 600, color: sub, lines: 1 }); });
-            reveal(c, p, 3, () => text(c, `Your first play of ${rep.year}${rep.first.ts ? ' · ' + new Date(rep.first.ts).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) : ''}`, PAD, 1630, { size: 38, weight: 600, color: sub, lines: 1 }));
+            reveal(c, p, 1, () => plate(art('first'), (W - 700) / 2, 560, 700, 700, radius, rep.first.t));
+            reveal(c, p, 2, () => { const y2 = text(c, rep.first.t, PAD, 1330, { ...head(76), color: fg, lines: 2 }); text(c, rep.first.a, PAD, y2 + 8, { size: 50, weight: 600, color: sub, lines: 1 }); });
+            reveal(c, p, 3, () => text(c, `Your first play of ${rep.year}${rep.first.ts ? ' · ' + new Date(rep.first.ts).toLocaleString(undefined, { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}`, PAD, 1630, { size: 36, weight: 600, color: sub, lines: 1 }));
         } else if (K === 'minutes') {
             kicker('You spent');
-            reveal(c, p, 1, () => { const n = Math.round(rep.minutes * ease(p * 1.1)); text(c, fmt(n), PAD, 620, { size: 330, weight: 900, color: pal.accent, max: W - PAD * 2, ls: -10 }); });
-            reveal(c, p, 2, () => text(c, `minutes listening in ${rep.year}.`, PAD, 980, { size: 84, weight: heavy, color: fg, lines: 2 }));
+            reveal(c, p, 1, () => { const n = Math.round(rep.minutes * ease(p * 1.1)); text(c, fmt(n), PAD, 560, { ...head(310), color: pal.accent, max: W - PAD * 2, ls: -10 }); });
+            reveal(c, p, 2, () => text(c, `minutes listening in ${rep.year}.`, PAD, 1010, { ...head(84), color: fg, lines: 2 }));
             reveal(c, p, 3, () => {
                 const days = rep.minutes / 1440, albumsN = Math.round(rep.minutes / 45);
                 const line = days >= 1 ? `That’s ${days.toFixed(days >= 10 ? 0 : 1)} full days of music.` : `That’s about ${fmt(albumsN)} albums back to back.`;
-                const y2 = text(c, line, PAD, 1240, { size: 54, weight: 700, color: fg, lines: 2 });
-                text(c, `${fmt(rep.plays)} plays · ${fmt(rep.artists.length)} artists · ${fmt(rep.songs.length)} songs${rep.approx ? ' · includes earlier streaming history' : ''}`, PAD, y2 + 24, { size: 38, weight: 600, color: sub, lines: 2 });
+                const y2 = text(c, line, PAD, 1280, { size: 54, weight: 700, color: fg, lines: 2 });
+                text(c, `${fmt(rep.plays)} plays · ${fmt(rep.artists.length)} artists · ${fmt(rep.songs.length)} songs${rep.approx ? ' · includes earlier streaming history' : ''}`, PAD, y2 + 24, { size: 36, weight: 600, color: sub, lines: 2 });
             });
         } else if (K === 'song1') {
             const s = rep.songs[0]; kicker('Your top song');
-            reveal(c, p, 1, () => drawArt(c, art('song:0'), (W - 720) / 2, 520, 720, 720, radius, s.t, pal));
-            reveal(c, p, 2, () => { const y2 = text(c, s.t, PAD, 1300, { size: 88, weight: heavy, color: fg, lines: 2 }); text(c, s.a, PAD, y2 + 6, { size: 52, weight: 600, color: sub }); });
+            reveal(c, p, 1, () => plate(art('song:0'), (W - 720) / 2, 520, 720, 720, radius, s.t));
+            reveal(c, p, 2, () => { const y2 = text(c, s.t, PAD, 1310, { ...head(88), color: fg, lines: 2 }); text(c, s.a, PAD, y2 + 6, { size: 52, weight: 600, color: sub }); });
             reveal(c, p, 3, () => text(c, `${fmt(s.n)} plays · ${fmt(Math.round(s.s / 60))} minutes`, PAD, 1640, { size: 46, weight: 800, color: small, lines: 1 }));
         } else if (K === 'songs' || K === 'artists' || K === 'albums') {
             const rows = K === 'songs' ? rep.songs : K === 'artists' ? rep.artists : rep.albums;
             kicker(K === 'songs' ? 'Your top songs' : K === 'artists' ? 'Your top artists' : 'Your top albums');
             rows.slice(0, 5).forEach((row, i) => reveal(c, p, i + 1, () => {
                 const y0 = 470 + i * 236, title = K === 'artists' ? row.name : K === 'songs' ? row.t : row.name, subtitle = K === 'songs' ? row.a : K === 'albums' ? row.artist : `${fmt(row.n)} plays`;
-                text(c, String(i + 1), PAD, y0 + 30, { size: 90, weight: 900, color: i === 0 ? small : sub, max: 80 });
+                if (isC && i) rule(y0 - 28, 0.14);
+                text(c, String(i + 1), PAD, y0 + 30, { ...head(90), color: i === 0 ? small : sub, max: 130 });
                 const key = `${K === 'songs' ? 'song' : K === 'artists' ? 'artist' : 'album'}:${i}`;
-                drawArt(c, art(key), PAD + 110, y0, 180, 180, K === 'artists' ? 90 : Math.min(radius, 30), title, pal);
-                text(c, title, PAD + 330, y0 + 24, { size: 52, weight: heavy, color: fg, max: W - PAD * 2 - 330, lines: 2, lh: 1.05 });
-                text(c, subtitle, PAD + 330, y0 + 124, { size: 36, weight: 600, color: sub, max: W - PAD * 2 - 330 });
-                if (K !== 'artists') text(c, `${fmt(row.n)} plays`, W - PAD, y0 + 150, { size: 30, weight: 700, color: small, align: 'right', max: 240 });
+                drawArt(c, art(key), PAD + 130, y0, 180, 180, K === 'artists' ? 90 : Math.min(radius, 30), title, pal);
+                text(c, title, PAD + 350, y0 + 22, { ...head(50), color: fg, max: W - PAD * 2 - 350, lines: 2, lh: 1.05 });
+                text(c, subtitle, PAD + 350, y0 + 124, { size: 34, weight: 600, color: sub, max: W - PAD * 2 - 350 - (K !== 'artists' ? 150 : 0) });
+                if (K !== 'artists') text(c, `${fmt(row.n)} plays`, W - PAD, y0 + 140, { size: 28, weight: 700, color: small, align: 'right', max: 240 });
             }, 30));
         } else if (K === 'artist1') {
             const a = rep.artists[0]; kicker('Your top artist');
-            reveal(c, p, 1, () => { c.save(); c.beginPath(); c.arc(W / 2, 860, 360, 0, Math.PI * 2); c.clip(); drawArt(c, art('artist:0'), W / 2 - 360, 500, 720, 720, 0, a.name, pal); c.restore(); c.strokeStyle = pal.accent; c.lineWidth = 12; c.beginPath(); c.arc(W / 2, 860, 372, 0, Math.PI * 2); c.stroke(); });
-            reveal(c, p, 2, () => text(c, a.name, W / 2, 1290, { size: 120, weight: 900, color: fg, align: 'center', lines: 2, ls: -3 }));
-            reveal(c, p, 3, () => text(c, `${fmt(a.n)} plays${a.minutes ? ' · ' + fmt(a.minutes) + ' minutes' : ''}`, W / 2, 1620, { size: 50, weight: 700, color: small, align: 'center' }));
+            reveal(c, p, 1, () => {
+                fakeShadowCircle(c, W / 2, 860, 360, 36, 0.35, 24);
+                c.save(); c.beginPath(); c.arc(W / 2, 860, 360, 0, Math.PI * 2); c.clip(); drawArt(c, art('artist:0'), W / 2 - 360, 500, 720, 720, 0, a.name, pal); c.restore();
+                c.strokeStyle = pal.accent; c.lineWidth = 10; c.beginPath(); c.arc(W / 2, 860, 372, 0, Math.PI * 2); c.stroke();
+                if (isC) { c.strokeStyle = rgba(fg, 0.3); c.lineWidth = 2; [420, 470].forEach((rr, i) => { c.beginPath(); c.ellipse(W / 2, 860, rr, rr * (i ? 0.3 : 0.18), -0.25, 0, Math.PI * 2); c.stroke(); }); }
+            });
+            reveal(c, p, 2, () => text(c, a.name, W / 2, 1290, { ...head(120), color: fg, align: 'center', lines: 2, ls: -3 }));
+            reveal(c, p, 3, () => text(c, `${fmt(a.n)} plays${a.minutes ? ' · ' + fmt(a.minutes) + ' minutes' : ''}`, W / 2, 1620, { size: 48, weight: 700, color: small, align: 'center' }));
         } else if (K === 'genres') {
             kicker('Your top genres');
-            const top = rep.genres.slice(0, 5), max = top[0].n, sum = rep.genres.reduce((t, g) => t + g.n, 0);
+            const top = rep.genres.slice(0, 5), max = top[0].n, sum = rep.genres.reduce((tt, g) => tt + g.n, 0);
             top.forEach((g, i) => reveal(c, p, i + 1, () => {
                 const y0 = 500 + i * 230, w = (W - PAD * 2) * Math.max(0.18, g.n / max) * ease(p * 1.2);
-                c.fillStyle = i === 0 ? pal.accent : rgba(pal.accent, 0.55 - i * 0.07); roundRect(c, PAD, y0, w, 150, classic ? 0 : 28); c.fill();
-                text(c, g.name, PAD + 36, y0 + 36, { size: 56, weight: heavy, color: i === 0 ? pal.ink : fg, max: w - 60, lines: 1 });
-                text(c, `${Math.round(g.n / sum * 100)}%`, W - PAD, y0 + 170, { size: 34, weight: 700, color: sub, align: 'right', max: 200 });
+                c.fillStyle = i === 0 ? pal.accent : isC ? mix(pal.bg[0], ramp[i % ramp.length], 0.7) : rgba(pal.accent, 0.55 - i * 0.07); roundRect(c, PAD, y0, w, 150, classic ? 0 : isC ? 16 : 28); c.fill();
+                text(c, g.name, PAD + 36, y0 + 36, { ...head(56), color: i === 0 || isC ? pal.ink : fg, max: w - 60, lines: 1 });
+                text(c, `${Math.round(g.n / sum * 100)}%`, W - PAD, y0 + 168, { size: 30, weight: 700, color: sub, align: 'right', max: 200 });
             }, 30));
         } else if (K === 'age') {
             kicker('Your listening age');
-            reveal(c, p, 1, () => text(c, String(Math.round(rep.listeningAge * ease(p * 1.1))), PAD, 560, { size: 560, weight: 900, color: pal.accent, ls: -18, max: W - PAD * 2 }));
-            reveal(c, p, 2, () => text(c, `Much of your music comes from around ${rep.era}.`, PAD, 1240, { size: 70, weight: heavy, color: fg, lines: 3 }));
+            reveal(c, p, 1, () => text(c, String(Math.round(rep.listeningAge * ease(p * 1.1))), PAD, 500, { ...head(520), color: pal.accent, ls: -18, max: W - PAD * 2 }));
+            reveal(c, p, 2, () => text(c, `Much of your music comes from around ${rep.era}.`, PAD, 1240, { size: 66, weight: 800, color: fg, lines: 3 }));
         } else if (K === 'clock') {
             kicker('When you listen');
-            reveal(c, p, 1, () => text(c, hourLabel(rep.peakHour), PAD, 470, { size: 250, weight: 900, color: pal.accent, ls: -8, max: W - PAD * 2 }));
-            reveal(c, p, 2, () => text(c, 'is your peak hour.', PAD, 760, { size: 70, weight: heavy, color: fg }));
+            reveal(c, p, 1, () => text(c, hourLabel(rep.peakHour), PAD, 450, { ...head(230), color: pal.accent, ls: -8, max: W - PAD * 2 }));
+            reveal(c, p, 2, () => text(c, 'is your peak hour.', PAD, 790, { ...head(66), color: fg }));
             reveal(c, p, 3, () => {
                 const max = Math.max(...rep.hours, 1), bw = (W - PAD * 2) / 24, base = 1330;
-                rep.hours.forEach((v, h) => { const bh = Math.max(10, (v / max) * 360 * ease(p * 1.2)); c.fillStyle = h === rep.peakHour ? pal.accent : rgba(fg, 0.28); roundRect(c, PAD + h * bw + 3, base - bh, bw - 6, bh, classic ? 0 : 8); c.fill(); });
-                [0, 6, 12, 18].forEach(h => text(c, hourLabel(h), PAD + h * bw, base + 20, { size: 28, weight: 600, color: sub, max: 120 }));
+                rep.hours.forEach((v, h) => { const bh = Math.max(10, (v / max) * 360 * ease(p * 1.2)); c.fillStyle = h === rep.peakHour ? pal.accent : rgba(fg, 0.28); roundRect(c, PAD + h * bw + 3, base - bh, bw - 6, bh, classic ? 2 : 8); c.fill(); });
+                const px = PAD + rep.peakHour * bw + bw / 2; c.fillStyle = pal.accent; c.beginPath(); c.moveTo(px, base + 14); c.lineTo(px - 10, base + 32); c.lineTo(px + 10, base + 32); c.closePath(); c.fill();
+                [0, 6, 12, 18].forEach(h => text(c, hourLabel(h), PAD + h * bw, base + 50, { size: 26, weight: 600, color: sub, max: 140 }));
             });
-            reveal(c, p, 4, () => text(c, `${fmt(rep.activeDays)} active days · longest streak ${fmt(rep.streak)} day${rep.streak === 1 ? '' : 's'}`, PAD, 1520, { size: 44, weight: 700, color: fg, lines: 2 }));
+            reveal(c, p, 4, () => text(c, `${fmt(rep.activeDays)} active days · longest streak ${fmt(rep.streak)} day${rep.streak === 1 ? '' : 's'}`, PAD, 1540, { size: 42, weight: 700, color: fg, lines: 2 }));
         } else if (K === 'status') {
             kicker('Your Sound Status');
-            reveal(c, p, 1, () => text(c, rep.status.name, PAD, 600, { size: 190, weight: 900, color: pal.accent, lines: 3, lh: 0.98, ls: -4 }));
-            reveal(c, p, 2, () => text(c, rep.status.line, PAD, 1260, { size: 62, weight: 700, color: fg, lines: 4, lh: 1.14 }));
+            reveal(c, p, 1, () => text(c, rep.status.name, PAD, 420, { ...head(165), color: pal.accent, lines: 2, lh: 0.98, ls: -4 }));
+            reveal(c, p, 2, () => emblem(W / 2 + 120, 1130, 250, rep.status.name));
+            reveal(c, p, 3, () => text(c, rep.status.line, PAD, 1450, { size: 56, weight: 700, color: fg, lines: 3, lh: 1.14 }));
         } else if (K === 'book') {
             kicker('Your year as a book');
             reveal(c, p, 1, () => {
-                const bx = (W - 640) / 2, by = 470, bwid = 640, bh = 960;
-                c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 50; c.shadowOffsetY = 26; c.fillStyle = pal.accent; roundRect(c, bx, by, bwid, bh, classic ? 6 : 26); c.fill(); c.restore();
-                c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(bx + 36, by, 12, bh);
-                c.strokeStyle = rgba(pal.ink, 0.6); c.lineWidth = 6; roundRect(c, bx + 80, by + 56, bwid - 136, bh - 112, 10); c.stroke();
-                text(c, rep.book, bx + bwid / 2 + 20, by + 220, { size: 92, weight: 900, color: pal.ink, align: 'center', max: bwid - 220, lines: 6, lh: 1.04 });
-                text(c, `A ${rep.year} Mujic Original`, bx + bwid / 2 + 20, by + bh - 130, { size: 32, weight: 700, color: rgba(pal.ink, 0.8), align: 'center', max: bwid - 200 });
+                const bx = (W - 640) / 2, by = 450, bwid = 640, bh = 980, rd = classic ? 6 : isC ? 10 : 26;
+                fakeShadow(c, bx, by, bwid, bh, rd, 40, 0.4, 28); c.fillStyle = isC ? mix(pal.bg[0], ramp[1], 0.2) : pal.accent; roundRect(c, bx, by, bwid, bh, rd); c.fill();
+                if (isC) { c.save(); roundRect(c, bx, by, bwid, bh, rd); c.clip(); emblem(bx + bwid * 0.62, by + bh * 0.8, 330, rep.book); c.restore(); }
+                c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(bx, by, 44, bh); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(bx + 44, by, 3, bh);
+                c.strokeStyle = rgba(isC ? fg : pal.ink, 0.55); c.lineWidth = 4; roundRect(c, bx + 84, by + 50, bwid - 130, bh - 100, 8); c.stroke();
+                text(c, rep.book, bx + bwid / 2 + 22, by + 130, { ...head(78), color: isC ? fg : pal.ink, align: 'center', max: bwid - 210, lines: 6, lh: 1.04 });
+                text(c, `A ${rep.year} Mujic Original`, bx + bwid / 2 + 22, by + bh - 150, { size: 26, weight: 600, color: isC ? fg : rgba(pal.ink, 0.85), align: 'center', max: bwid - 200, ls: 2 });
+                const bar = rng(hash(rep.book)); c.fillStyle = isC ? fg : pal.ink; for (let i = 0, x = bx + bwid / 2 - 70; i < 34; i++) { const w = 2 + Math.floor(bar() * 4); c.fillRect(x, by + bh - 110, w, 38); x += w + 2; }
             });
         } else if (K === 'card') {
             const a = rep.artists[slide.rank]; kicker(`Top artist trading card · #${slide.rank + 1}`);
             reveal(c, p, 1, () => {
-                const cw = 760, ch = 1130, cx = (W - cw) / 2, cy = 440; const tilt = Math.sin(t * 0.8) * (style.animated ? 0.012 : 0);
-                c.save(); c.translate(W / 2, cy + ch / 2); c.rotate(-0.025 + tilt); c.translate(-W / 2, -(cy + ch / 2));
-                c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 60; c.shadowOffsetY = 30;
-                const gold = c.createLinearGradient(cx, cy, cx + cw, cy + ch); gold.addColorStop(0, pal.accent); gold.addColorStop(0.5, rgba(pal.fg, 0.95)); gold.addColorStop(1, pal.accent);
-                c.fillStyle = gold; roundRect(c, cx, cy, cw, ch, classic ? 14 : 48); c.fill(); c.shadowColor = 'transparent';
-                c.fillStyle = pal.bg[1] === pal.bg[0] ? pal.ink : pal.bg[1]; roundRect(c, cx + 22, cy + 22, cw - 44, ch - 44, classic ? 8 : 32); c.fill();
-                drawArt(c, art(`artist:${slide.rank}`), cx + 52, cy + 52, cw - 104, 560, classic ? 4 : 22, a.name, pal);
-                text(c, a.name, cx + 56, cy + 650, { size: 74, weight: 900, color: pal.fg === pal.ink ? '#fff' : (isLight({ bg: [pal.bg[1] === pal.bg[0] ? pal.ink : pal.bg[1]] }) ? '#111' : '#fff'), max: cw - 112, lines: 2 });
-                const lite = !isLight({ bg: [pal.bg[1] === pal.bg[0] ? pal.ink : pal.bg[1]] });
-                const stats = [['Plays', fmt(a.n)], ['Minutes', a.minutes ? fmt(a.minutes) : '—'], ['Songs', fmt(a.songCount || 0)]];
-                stats.forEach(([k, v], i) => { const x = cx + 56 + i * 220; text(c, v, x, cy + 810, { size: 58, weight: 900, color: pal.accent, max: 200 }); text(c, k, x, cy + 880, { size: 28, weight: 600, color: lite ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.6)', max: 200 }); });
-                if (a.topSong) text(c, `Top song · ${a.topSong}`, cx + 56, cy + 970, { size: 34, weight: 700, color: lite ? 'rgba(255,255,255,.85)' : 'rgba(0,0,0,.8)', max: cw - 112, lines: 2 });
+                const cw = 760, ch = 1130, cx = (W - cw) / 2, cy = 440;
+                const body = pal.bg[1] === pal.bg[0] ? pal.ink : pal.bg[1], bodyLight = isLight({ bg: [body] }), bodyFg = bodyLight ? '#111' : '#fff', bodySub = bodyLight ? 'rgba(0,0,0,.62)' : 'rgba(255,255,255,.7)';
+                c.save(); c.translate(W / 2, cy + ch / 2); c.rotate(-0.025); c.translate(-W / 2, -(cy + ch / 2));
+                fakeShadow(c, cx, cy, cw, ch, classic ? 14 : 48, 44, 0.45, 30);
+                const foil = c.createLinearGradient(cx, cy, cx + cw, cy + ch); [0, 0.25, 0.5, 0.75, 1].forEach((st, i) => foil.addColorStop(st, [ramp[0], ramp[2] || ramp[1], ramp[1], ramp[2] || ramp[0], ramp[0]][i]));
+                c.fillStyle = foil; roundRect(c, cx, cy, cw, ch, classic ? 14 : 48); c.fill();
+                c.fillStyle = body; roundRect(c, cx + 22, cy + 22, cw - 44, ch - 44, classic ? 8 : 32); c.fill();
+                drawArt(c, art(`artist:${slide.rank}`), cx + 52, cy + 52, cw - 104, 540, classic ? 4 : 22, a.name, pal);
+                c.fillStyle = 'rgba(0,0,0,.55)'; roundRect(c, cx + 72, cy + 72, 170, 46, 23); c.fill();
+                text(c, `No. ${String(slide.rank + 1).padStart(2, '0')} / 05`, cx + 157, cy + 83, { size: 22, weight: 700, color: '#fff', align: 'center', max: 150, family: MONO, ls: 1 });
+                text(c, a.name, cx + 56, cy + 630, { ...head(72), color: bodyFg, max: cw - 112, lines: 2, lh: 1.04 });
+                c.fillStyle = bodyLight ? 'rgba(0,0,0,.15)' : 'rgba(255,255,255,.18)'; c.fillRect(cx + 56, cy + 790, cw - 112, 2);
+                [['PLAYS', fmt(a.n)], ['MINUTES', a.minutes ? fmt(a.minutes) : '—'], ['SONGS', fmt(a.songCount || 0)]].forEach(([k, v], i) => { const x = cx + 56 + i * 220; text(c, v, x, cy + 810, { ...head(52), color: ramp[0] === body ? ramp[1] : ramp[0], max: 200 }); text(c, k, x, cy + 880, { size: 20, weight: 600, color: bodySub, max: 200, family: MONO, ls: 3 }); });
+                if (a.topSong) text(c, `TOP SONG · ${a.topSong}`, cx + 56, cy + 950, { size: 24, weight: 600, color: bodyFg, alpha: 0.85, max: cw - 112, lines: 2, family: MONO, ls: 1 });
+                const bar = rng(hash(a.name)); c.fillStyle = bodyFg; c.globalAlpha = 0.7; for (let i = 0, x = cx + 56; i < 46; i++) { const w = 2 + Math.floor(bar() * 4); c.fillRect(x, cy + ch - 118, w, 34); x += w + 3; } c.globalAlpha = 1;
+                c.save(); roundRect(c, cx, cy, cw, ch, classic ? 14 : 48); c.clip(); c.fillStyle = 'rgba(255,255,255,.07)'; c.translate(cx + 220, cy); c.rotate(0.35); c.fillRect(0, -200, 120, ch + 400); c.restore();
                 c.restore();
             }, 80);
-        } else if (K === 'summary') {
-            reveal(c, p, 0, () => text(c, `Your ${rep.year} in music`, PAD, 330, { size: 92, weight: 900, color: fg, lines: 2, ls: -2 }));
-            const col = (title, items, x, key) => { text(c, title, x, 590, { size: 34, weight: 800, color: sub, upper: true, ls: 2, max: 440 });
-                items.slice(0, 5).forEach((it, i) => reveal(c, p, i + 1, () => { const y0 = 660 + i * 142; drawArt(c, art(`${key}:${i}`), x, y0, 108, 108, key === 'artist' ? 54 : classic ? 0 : 14, it.name || it.t, pal); text(c, it.name || it.t, x + 128, y0 + 6, { size: 36, weight: 800, color: fg, max: 310, lines: 2, lh: 1.05 }); if (key === 'song') text(c, it.a, x + 128, y0 + 78, { size: 26, weight: 600, color: sub, max: 310 }); }, 24)); };
-            col('Top artists', rep.artists, PAD, 'artist'); col('Top songs', rep.songs, PAD + 490, 'song');
-            reveal(c, p, 6, () => {
-                const y0 = 1430; const cells = [[fmt(rep.minutes), 'minutes listened'], [rep.genres[0]?.name || rep.albums[0]?.name || '—', rep.genres[0] ? 'top genre' : 'top album']];
-                cells.forEach(([v, k], i) => { const x = PAD + i * 490; text(c, v, x, y0, { size: i ? 64 : 112, weight: 900, color: i ? small : pal.accent, max: 440, lines: 1 }); text(c, k, x, y0 + (i ? 80 : 124), { size: 32, weight: 700, color: sub, max: 440 }); });
-                text(c, `${rep.status.name} · ${rep.book}`, PAD, 1650, { size: 36, weight: 700, color: fg, lines: 2, max: W - PAD * 2 });
-            });
+        } else if (isShare(slide)) {
+            /* The three shareable summary cards — dark panel, liquid-contour art on top, coloured labels below. */
+            const { x, y, w, h, art: ah } = CARD, v = Number(K.slice(5)) - 1, accent = isC ? CARD_ACCENT[v] : (contrast(pal.accent, cardPanel(pal)) >= 3 ? pal.accent : pal.fg);
+            const labelC = 'rgba(255,255,255,.55)', lab = (str, X, Y, o = {}) => text(c, str, X, Y, { size: 25, weight: 500, color: isLight({ bg: [cardPanel(pal)] }) ? 'rgba(0,0,0,.55)' : labelC, max: 400, ...o });
+            const val = (str, X, Y, o = {}) => text(c, str, X, Y, { size: 32, weight: 700, color: accent, max: 400, ...o });
+            const px = x + 60, py = y + ah;
+            reveal(c, p, 0, () => {
+                if (v === 0) plate(art('artist:0'), x + (w - 380) / 2, y + 130, 380, 380, 6, rep.artists[0]?.name || 'A');
+                else if (v === 1) { const arr = [[art('artist:0'), x + 70, y + 80, 330, rep.artists[0]?.name], [art('song:0'), x + w - 350, y + 150, 280, rep.songs[0]?.t], [art('album:0') || art('artist:1'), x + 190, y + 340, 250, rep.albums[0]?.name || rep.artists[1]?.name]]; arr.forEach(([im, ax, ay, as, nm]) => { fakeShadow(c, ax, ay, as, as, 6, 20, 0.3, 12); drawArt(c, im, ax, ay, as, as, 6, nm || 'M', pal); }); }
+                else { fakeShadowCircle(c, x + w / 2, y + ah / 2, 200, 24, 0.3, 14); c.save(); c.beginPath(); c.arc(x + w / 2, y + ah / 2, 200, 0, Math.PI * 2); c.clip(); drawArt(c, art('artist:0') || art('song:0'), x + w / 2 - 200, y + ah / 2 - 200, 400, 400, 0, rep.artists[0]?.name || 'A', pal); c.restore(); }
+            }, 30);
+            reveal(c, p, 1, () => {
+                if (v === 0) {
+                    lab('Top Artists', px, py + 40); lab('Top Songs', px + 430, py + 40);
+                    for (let i = 0; i < 5; i++) { const yy = py + 90 + i * 46; if (rep.artists[i]) val(`${i + 1} ${rep.artists[i].name}`, px, yy, { size: 30, weight: 600, max: 390 }); if (rep.songs[i]) val(`${i + 1} ${rep.songs[i].t}`, px + 430, yy, { size: 30, weight: 600, max: 330 }); }
+                    lab('Minutes Listened', px, py + 360); val(fmt(rep.minutes), px, py + 400, { size: 72, weight: 800, max: 400 });
+                    const g = rep.genres[0] ? ['Top Genre', rep.genres[0].name] : rep.albums[0] ? ['Top Album', rep.albums[0].name] : ['Peak Hour', hourLabel(rep.peakHour)];
+                    lab(g[0], px + 430, py + 360); val(g[1], px + 430, py + 400, { size: 44, weight: 800, max: 330, lines: 2, lh: 1.05 });
+                } else if (v === 1) {
+                    const cells = [['Top Artist', rep.artists[0]?.name || '—', rep.artists[0] ? `${fmt(rep.artists[0].n)} plays` : ''], ['Top Song', rep.songs[0]?.t || '—', rep.songs[0] ? `${fmt(rep.songs[0].n)} plays` : ''],
+                        rep.albums[0] ? ['Top Album', rep.albums[0].name, `${fmt(rep.albums[0].n)} plays`] : ['Top Artist #2', rep.artists[1]?.name || '—', rep.artists[1] ? `${fmt(rep.artists[1].n)} plays` : ''],
+                        rep.genres[0] ? ['Top Genre', rep.genres[0].name, `${Math.round(rep.genres[0].n / (rep.genres.reduce((s, g) => s + g.n, 0) || 1) * 100)}% of plays`] : ['Peak Hour', hourLabel(rep.peakHour), `${fmt(rep.activeDays)} active days`]];
+                    cells.forEach(([l, vv, sb], i) => { const cx2 = px + (i % 2) * 430, cy2 = py + 40 + Math.floor(i / 2) * 250; lab(l, cx2, cy2); val(vv, cx2, cy2 + 44, { size: 42, weight: 800, max: 390, lines: 2, lh: 1.05 }); lab(sb, cx2, cy2 + 140, { size: 26 }); });
+                } else {
+                    lab('Listening Age', px, py + 40); val(rep.listeningAge ? String(rep.listeningAge) : '—', px, py + 84, { size: 72, weight: 800 });
+                    lab('Sound Status', px + 430, py + 40); val(rep.status.name, px + 430, py + 84, { size: 46, weight: 800, max: 340, lines: 2, lh: 1.05 });
+                    lab('Your Year as a Book', px, py + 250); val(rep.book, px, py + 296, { size: 56, weight: 800, max: w - 120, lines: 3, lh: 1.08 });
+                }
+            }, 24);
+            logoDot(px, y + h - 100, 56, accent);
+            text(c, SITE.toUpperCase(), x + w - 60, y + h - 88, { size: 24, weight: 700, color: accent, align: 'right', max: 600, ls: 2 });
         }
 
-        // footer
-        c.globalAlpha = 0.85;
-        text(c, rep.sample ? 'SAMPLE DATA · Made with Mujic' : `Made with Mujic · ${SITE}`, W / 2, 1822, { size: 28, weight: 600, color: sub, align: 'center', max: W - PAD * 2 });
-        c.globalAlpha = 1; c.restore();
+        text(c, rep.sample ? 'SAMPLE DATA · MADE WITH MUJIC' : `MADE WITH MUJIC · ${SITE.toUpperCase()}`, W / 2, 1824, { size: 22, weight: 600, color: sub, align: 'center', max: W - PAD * 2, family: MONO, ls: 3, alpha: 0.85 });
+        c.restore();
     }
+    /* One-shot render of both layers (share/save export and style thumbnails). */
+    function drawSlide(c, slide, rep, style, ctx2) { drawBackground(c, slide, rep, style, ctx2); drawForeground(c, slide, rep, style, ctx2); }
 
     /* ------------------------------------------------------------------ images */
     const imgCache = new Map();
-    function loadImage(src) {
+    function loadImage(src, timeout = 2500) {
         return new Promise(resolve => {
             const img = new Image(); let done = false; const finish = v => { if (done) return; done = true; clearTimeout(timer); resolve(v); };
-            const timer = setTimeout(() => finish(null), 2500); img.decoding = 'async';
+            const timer = setTimeout(() => finish(null), timeout); img.decoding = 'async';
             try { if (new URL(src, location.href).origin !== location.origin && !/^(?:blob:|data:)/i.test(src)) img.crossOrigin = 'anonymous'; } catch (_) {}
             img.onload = () => finish(img.naturalWidth > 1 ? img : null); img.onerror = () => finish(null); img.src = src;
         });
     }
+    /* Streaming covers live on CDNs without CORS headers; they must go through the app's media proxy (as the lyric share
+       card does) or the canvas could not read them. Without this the artist/song images never appeared. */
+    function proxiedUrl(url) {
+        try {
+            if (/^(?:blob:|data:)/i.test(url) || /__mujic_media__|\/media\?/.test(url)) return url;
+            const u = new URL(url, location.href); if (u.origin === location.origin) return u.href;
+            const px = window.OnlineMusic?.getImage?.({ image: u.href }); return px ? String(px) : '';
+        } catch (_) { return ''; }
+    }
     async function resolveArt(item, title) {
         try {
             if (item.aid) { const u = await ArtworkCache.getUrl(item.aid, title); if (u && !/^data:image\/svg/.test(u)) { const i = await loadImage(u); if (i) return i; } }
-            if (item.img) return await loadImage(item.img);
+            if (item.img) {
+                const tried = new Set();
+                for (const src of [proxiedUrl(item.img), item.img]) { if (!src || tried.has(src)) continue; tried.add(src); const i = await loadImage(src, 7000); if (i) return i; } // 7s: the proxy may be waking up
+            }
         } catch (_) {}
         return null;
     }
@@ -491,7 +722,12 @@
         return out;
     }
     async function preloadArt(rep, onProgress) {
-        imgCache.clear(); const queue = artTargets(rep);
+        imgCache.clear(); artState.clear(); const queue = artTargets(rep);
+        if (!window.OnlineMusic && queue.some(q => q[1].img && !/^(?:blob:|data:)/i.test(q[1].img)) && window.MujicModules?.ensureOnline) {
+            try { await Promise.race([window.MujicModules.ensureOnline(), new Promise(r => setTimeout(r, 4000))]); } catch (_) {}
+        }
+        // Most important first so the top song/artist (used for the backgrounds) appear as soon as possible.
+        queue.sort((a, b) => (a[0] === 'song:0' || a[0] === 'artist:0' ? -1 : 0) - (b[0] === 'song:0' || b[0] === 'artist:0' ? -1 : 0));
         await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { const [key, item, title] = queue.shift(); const img = await resolveArt(item, title); if (img) { imgCache.set(key, img); onProgress?.(); } } }));
     }
 
@@ -511,15 +747,15 @@
     }
 
     /* ------------------------------------------------------------------ viewer state */
-    const V = { open: false, rep: null, slides: [], idx: 0, style: 'contour', year: 0, raf: 0, t0: 0, slideStart: 0, elapsed: 0, paused: false, holdPause: false, canvas: null, c: null, lastDraw: 0, returnFocus: null, pickerOpen: false, keyHandler: null, fontsReady: null, scale: 0.5 };
+    const V = { open: false, rep: null, slides: [], idx: 0, style: 'contour', year: 0, raf: 0, t0: 0, slideStart: 0, elapsed: 0, paused: false, holdPause: false, canvas: null, c: null, bgC: null, bgX: null, fgC: null, fgX: null, bgDirty: true, fgDirty: true, lastBg: 0, lastFg: 0, lastP: 0, bgInterval: 80, fgInterval: 33, bgCost: 0, returnFocus: null, pickerOpen: false, keyHandler: null, fontsReady: null, scale: 0.5 };
 
     function ensureFonts() {
         if (V.fontsReady) return V.fontsReady;
         if (!document.querySelector('link[data-wrapped-font]')) {
             const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.wrappedFont = '1';
-            l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap'; document.head.appendChild(l);
+            l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Figtree:wght@500;700;800;900&display=swap'; document.head.appendChild(l);
         }
-        V.fontsReady = Promise.race([Promise.all(['600', '700', '800', '900'].map(w => document.fonts?.load(`${w} 40px Inter`).catch(() => null))), new Promise(r => setTimeout(r, 2000))]);
+        V.fontsReady = Promise.race([Promise.all([...['500', '600', '700', '800', '900'].map(w => document.fonts?.load(`${w} 40px Inter`).catch(() => null)), document.fonts?.load('800 40px Figtree').catch(() => null)]), new Promise(r => setTimeout(r, 2200))]);
         return V.fontsReady;
     }
 
@@ -562,6 +798,7 @@
         o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Your Wrapped'); o.innerHTML = html();
         document.body.appendChild(o);
         V.canvas = byId('wrapped-canvas'); V.c = V.canvas.getContext('2d');
+        V.bgC = document.createElement('canvas'); V.bgX = V.bgC.getContext('2d'); V.fgC = document.createElement('canvas'); V.fgX = V.fgC.getContext('2d');
         o.addEventListener('click', e => {
             const b = e.target.closest('[data-wrapped]'); if (!b) return;
             const a = b.dataset.wrapped;
@@ -574,29 +811,36 @@
     }
     function sizeCanvas() {
         if (!V.canvas) return; const r = V.canvas.getBoundingClientRect(); if (!r.width) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2); const w = Math.min(W, Math.round(r.width * dpr));
-        if (V.canvas.width !== w) { V.canvas.width = w; V.canvas.height = Math.round(w * H / W); }
-        V.scale = V.canvas.width / W; draw(true);
+        const coarse = !!window.matchMedia?.('(pointer: coarse)').matches || document.body.classList.contains('low-end-mode');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2); const w = Math.min(coarse ? 720 : W, Math.round(r.width * dpr)), h = Math.round(w * H / W);
+        if (V.canvas.width !== w) { [V.canvas, V.bgC, V.fgC].forEach(cv => { cv.width = w; cv.height = h; }); }
+        V.scale = w / W; draw(true);
     }
 
-    /* ------------------------------------------------------------------ rendering loop */
+    /* ------------------------------------------------------------------ rendering loop
+       Two cached layers keep phones smooth: the background (artwork wash, contour bands, grain) re-renders at an adaptive
+       ~3–14 fps; the foreground (text, covers) re-renders only while a card animates in. The visible canvas just composites. */
     function currentStyle() { return STYLES[V.style] || STYLES.contour; }
-    function draw(force) {
-        if (!V.open || !V.c || !V.slides.length) return;
-        const now = performance.now(), slide = V.slides[V.idx]; if (!slide) return;
-        const motion = !reduceMotion(); const t = (now - V.t0) / 1000;
-        const p = motion ? clamp((now - V.slideStart) / 1100) : 1;
-        drawSlide(V.c, slide, V.rep, currentStyle(), { t: motion ? t : 2.4, p, audio: motion ? audioNow(t) : { level: 0.1, bins: null }, imgs: imgCache, scale: V.scale });
-        V.lastDraw = now;
+    function draw(force) { if (force) { V.bgDirty = true; V.fgDirty = true; } paint(performance.now()); }
+    function paint(now) {
+        if (!V.open || !V.c || !V.slides.length) return; const slide = V.slides[V.idx]; if (!slide) return;
+        const style = currentStyle(), motion = !reduceMotion(), t = (now - V.t0) / 1000, p = motion ? clamp((now - V.slideStart) / 900) : 1; let changed = false;
+        const shared = { imgs: imgCache, scale: V.scale, total: V.slides.length };
+        if (V.bgDirty || (motion && style.animated && now - V.lastBg >= V.bgInterval)) {
+            const s0 = performance.now(); drawBackground(V.bgX, slide, V.rep, style, { ...shared, t: motion ? t : 2.4, audio: motion ? audioNow(t) : { level: 0.1, bins: null } });
+            V.bgCost = V.bgCost * 0.8 + (performance.now() - s0) * 0.2; V.bgInterval = clamp(Math.round(V.bgCost * 2.5), 70, 350); V.lastBg = now; V.bgDirty = false; changed = true;
+        }
+        if (V.fgDirty || (p < 1 && now - V.lastFg >= V.fgInterval) || (V.lastP < 1 && p >= 1)) {
+            const s0 = performance.now(); V.fgX.clearRect(0, 0, V.fgC.width, V.fgC.height); drawForeground(V.fgX, slide, V.rep, style, { ...shared, t: 2.4, p });
+            V.fgInterval = clamp(Math.round((performance.now() - s0) * 1.5), 33, 120); V.lastFg = now; V.fgDirty = false; V.lastP = p; changed = true;
+        }
+        if (changed) { V.c.clearRect(0, 0, V.canvas.width, V.canvas.height); V.c.drawImage(V.bgC, 0, 0); V.c.drawImage(V.fgC, 0, 0); }
     }
     function frame(now) {
         if (!V.open) return; V.raf = requestAnimationFrame(frame);
-        if (V.pickerOpen && !V.paused) { /* keep the story visually alive behind the sheet but do not advance */ }
         const slide = V.slides[V.idx]; if (!slide) return;
         if (!V.paused && !V.holdPause && !V.pickerOpen && !V.empty) { V.elapsed += now - (V.lastTick || now); }
-        V.lastTick = now;
-        const animating = (currentStyle().animated && !reduceMotion()) || now - V.slideStart < 1200;
-        if (animating && now - V.lastDraw >= 33) draw();
+        V.lastTick = now; paint(now);
         const seg = byId('wrapped-progress')?.children[V.idx]?.firstElementChild;
         if (seg) seg.style.transform = `scaleX(${clamp(V.elapsed / slide.dur)})`;
         if (V.elapsed >= slide.dur) { if (V.idx < V.slides.length - 1) goTo(V.idx + 1); else { V.elapsed = slide.dur; } }
@@ -640,7 +884,7 @@
         byId('wrapped-styles').innerHTML = WrappedLog.STYLES.map(id => { const s = STYLES[id]; return `<button type="button" class="wrapped-style" data-wrapped="pick-style" data-style="${id}" aria-pressed="${id === V.style}"><canvas width="144" height="256" data-thumb="${id}" aria-hidden="true"></canvas><span class="wrapped-style-name">${s.name}<em>${s.tag}</em></span><span class="wrapped-style-blurb">${s.blurb}</span></button>`; }).join('');
         const slide = V.slides[V.idx];
         byId('wrapped-styles').querySelectorAll('canvas[data-thumb]').forEach(cv => {
-            const cc = cv.getContext('2d'); drawSlide(cc, slide, V.rep, STYLES[cv.dataset.thumb], { t: 2.4, p: 1, audio: { level: 0.1, bins: null }, imgs: imgCache, scale: cv.width / W });
+            const cc = cv.getContext('2d'); drawSlide(cc, slide, V.rep, STYLES[cv.dataset.thumb], { t: 2.4, p: 1, audio: { level: 0.1, bins: null }, imgs: imgCache, scale: cv.width / W, total: V.slides.length, still: true });
         });
     }
     function setStyle(id) {
@@ -658,7 +902,7 @@
         const [w, b] = await Promise.all([loadLogo(false), loadLogo(true)]); logos.white = w; logos.black = b;
         const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
         const slide = V.slides[index];
-        drawSlide(cv.getContext('2d'), slide, V.rep, currentStyle(), { t: 2.4 + slide.index * 0.7, p: 1, audio: { level: 0.14, bins: null }, imgs: imgCache, scale: 1 });
+        drawSlide(cv.getContext('2d'), slide, V.rep, currentStyle(), { t: 2.4 + slide.index * 0.7, p: 1, audio: { level: 0.14, bins: null }, imgs: imgCache, scale: 1, total: V.slides.length, still: true });
         return new Promise(res => cv.toBlob(bl => res(bl), 'image/png'));
     }
     const fileName = index => `mujic-wrapped-${V.rep.year}-${V.slides[index].kind}${V.slides[index].kind === 'card' ? '-' + (V.slides[index].rank + 1) : ''}.png`;
@@ -727,5 +971,5 @@
         else if (/^[Ee]nter$/.test(e.key) && /^BUTTON$/.test(document.activeElement?.tagName)) { /* let the focused button activate */ e.stopPropagation(); }
     }
 
-    window.Wrapped = { open, close, goTo, setStyle, buildReport, STYLES, _drawSlide: drawSlide, _buildSlides: buildSlides, _sampleYear: sampleYear, _preload: preloadArt, _logos: logos, _loadLogo: loadLogo };
+    window.Wrapped = { open, close, goTo, setStyle, buildReport, STYLES, _drawSlide: drawSlide, _imgs: imgCache, _stats: () => ({ bgCost: +V.bgCost.toFixed(1), bgInterval: V.bgInterval, fgInterval: V.fgInterval, canvas: V.canvas?.width }), _buildSlides: buildSlides, _sampleYear: sampleYear, _preload: preloadArt, _logos: logos, _loadLogo: loadLogo };
 })();

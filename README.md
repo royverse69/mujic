@@ -28,6 +28,7 @@ Streaming/lyrics requests go through the Cloudflare Worker in `worker/` (see `do
 | `css/mini-player.css` | The only place mini-player styles live |
 | `js/core.js`, `storage.js`, `player.js` | State, IndexedDB persistence, audio engine + Media Session |
 | `js/ui*.js`, `library.js`, `lyrics.js`, `online-*.js` | Interface, library, lyrics, streaming |
+| `js/wrapped-log.js`, `js/wrapped.js`, `css/wrapped.css` | Wrapped: always-on aggregate recorder; on-demand story viewer, four styles, share-as-image |
 | `js/pip.js` | Picture-in-Picture (clean video mode + full Document PiP mode) |
 | `js/mini-player.js` | Mini-player seek bar, volume, swipe-to-dismiss |
 | `sw.js` | Offline cache (app code is network-first so a deploy never mixes versions) |

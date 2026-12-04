@@ -17,10 +17,12 @@
                         if (manual) UI.showToast(`Mujic ${current} is up to date.`, 'check_circle');
                         return false;
                     }
+                    if (sessionStorage.getItem('mujic-update-applied') === latest) { if (manual) UI.showToast(`Mujic ${latest} is installing. If this message persists, close and reopen the app.`, 'info'); return false; }
                     const dismissed = sessionStorage.getItem('mujic-update-dismissed');
                     if (!manual && dismissed === latest) return false;
                     const accept = await Dialog.show({ type:'confirm', title:'Mujic update available', message:`Mujic ${latest} is available (you have ${current}). Update now to load the latest fixes?`, confirmText:'Update now' });
                     if (!accept) { sessionStorage.setItem('mujic-update-dismissed', latest); return true; }
+                    sessionStorage.setItem('mujic-update-applied', latest);
                     UI.showToast(`Updating Mujic to ${latest}…`, 'system_update');
                     try { const registration = await navigator.serviceWorker?.getRegistration(); if (registration) await registration.update(); } catch (e) { Utils.warn(e); }
                     setTimeout(() => location.reload(), 450);

@@ -29,7 +29,7 @@
         return out;
     };
     const imageOf = track => {
-        const url = clean(track?.artworkUrl || track?.artwork || '', 400);
+        const url = clean(track?.artworkMediumUrl || track?.artworkLargeUrl || track?.artworkUrl || track?.artwork || '', 500);
         return /^https?:\/\//i.test(url) ? url : '';
     };
 

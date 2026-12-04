@@ -1,5 +1,13 @@
 # Changelog
 
+## 13.7.1
+
+- **Fixed: update checker looped.** 13.7.0 shipped with the `application-version` meta tag still at 13.6.2, so Mujic kept offering an update you already had. The tag is corrected, the checker no longer re-offers a version it just installed, and `npm run check` now fails if the tag and `VERSION` ever disagree.
+- **Fixed: artist and song images missing in Wrapped.** Streaming covers are now loaded through the app's media proxy (the same route the lyric share card uses), with the high-resolution cover URL stored for new plays. Covers that are slow to arrive appear as soon as they load.
+- **Faster on phones.** Wrapped now renders in two cached layers (animated background at an adaptive frame rate, text/covers only while a card animates in), caps the canvas at 720 px on touch devices, and no longer uses blur-based shadows. Measured with a 6× CPU throttle on a 390 px / 3× DPR viewport: 36–50 fps with no dropped-frame spikes in every style.
+- **Backgrounds follow your music.** Each card's background is the blurred cover of the song or artist it is about (your most-played song on most cards), and the Contour and Full Volume colour palettes are derived from that cover.
+- **Contour redesigned to match the 2026 artwork:** glowing sound-wave intro with the logo, a darker grainy field, and three share cards (top artists/songs/minutes, top artist/song/album, listening age/status/year-as-a-book) with liquid-contour art on top and coral, periwinkle and lime labels on a dark panel. These cards now appear in every style, in that style's colours.
+
 ## 13.7.0
 
 **New: Wrapped** — your year in music as a full-screen, shareable story modelled on Spotify Wrapped 2026, with four selectable looks.

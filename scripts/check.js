@@ -53,6 +53,8 @@ if ((appCss.match(/data-corner-radius="[a-z]+"\]\s*:is\(/g) || []).length < 10) 
 
 const swSource = read('sw.js');
 const versionFile = read('VERSION').trim();
+{ const metaVersion = (read('index.html').match(/<meta name="application-version" content="([^"]+)"/) || [])[1];
+  if (metaVersion !== versionFile) fail(`index.html <meta name="application-version"> is ${metaVersion || 'missing'} but VERSION is ${versionFile} (the update checker would prompt forever)`); }
 if (!swSource.includes(`mujic-pwa-v${versionFile}`)) fail(`sw.js CACHE_NAME must contain mujic-pwa-v${versionFile} (bump it with VERSION, or installed apps never update)`);
 
 if (problems.length) { console.error('✖ Check failed:\n  - ' + problems.join('\n  - ')); process.exit(1); }
