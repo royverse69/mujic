@@ -865,6 +865,7 @@
                         if (isOnline) {
                             if (shouldRememberOnlineTrack && window.OnlineRecommendations) OnlineRecommendations.remember(track);
                             if (window.OnlineWorkspace) OnlineWorkspace.recordPlay(track);
+                            try { window.WrappedLog?.record(track, true); } catch (_) {}
                             const warmUpcoming=()=> (State.playbackOrder||[]).slice(State.queueIndex+1,State.queueIndex+3).map(id=>Player.getTrackById(id)).filter(item=>item?.source==='machhar-online');
                             if(window.OnlineMusic)OnlineMusic.prefetchStreams(warmUpcoming()).catch(()=>{});
                             const radioOwnsQueue=Boolean(window.OnlineWorkspace?.isRadioActive?.());
@@ -878,6 +879,7 @@
                             }
                         } else {
                             Stats.recordPlay(track);
+                            try { window.WrappedLog?.record(track, false); } catch (_) {}
                             StorageAdapter.recordPlayHistory(track).then(entry => { if (entry) { State.playHistory.unshift(entry); State.playHistoryOffset = (Number(State.playHistoryOffset) || 0) + 1; } }).catch(()=>{});
                         }
                     }

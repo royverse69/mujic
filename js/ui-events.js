@@ -97,6 +97,11 @@
                         switch (action) {
                             case 'picture-in-picture':
                                 e.preventDefault(); e.stopPropagation(); window.MujicPiP?.toggle(); return;
+                            case 'open-wrapped':
+                                e.preventDefault(); e.stopPropagation();
+                                try { await window.MujicModules?.ensureWrapped?.(); await window.Wrapped?.open(); }
+                                catch (error) { console.warn('[Mujic] Could not load Wrapped', error); UI.showToast('Wrapped could not load. Check your connection and try again.', 'error'); }
+                                return;
                             case 'lyrics-share-start':
                                 e.preventDefault(); e.stopPropagation(); UI.closeSheets(true);
                                 try { await window.MujicModules?.ensureLyricsShare?.(); window.LyricsShare?.startSelection(); }
@@ -515,7 +520,7 @@
                         const confirmed = await Dialog.show({ type: 'confirm', title: 'Wipe Library', message: 'Are you sure you want to completely wipe all application data? This cannot be undone.', confirmText: 'Wipe Data', destructive: true });
                         if(confirmed) {
                             StorageAdapter.clearAll().then(() => {
-                                State.library = []; State.playlists = []; State.history = []; State.favorites = []; State.favoriteArtists = []; State.playStats = { days: {} }; State.statsLastAudioTime = null;
+                                State.library = []; State.playlists = []; State.history = []; State.favorites = []; State.favoriteArtists = []; State.playStats = { days: {} }; State.statsLastAudioTime = null; try { window.WrappedLog?.clear(); } catch (_) {}
                                 State.queue = []; State.playbackOrder = []; State.currentTrackId = null; State.queueIndex = -1;
                                 AudioAdapter.pause(); AudioAdapter.audio.removeAttribute('src'); AudioAdapter.audio.load();
                                 ArtworkCache.clearAll(); UI.closeFullPlayer(); document.getElementById('mini-player').classList.remove('visible');

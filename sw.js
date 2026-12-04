@@ -1,5 +1,5 @@
 /* Copyright mujic@royverse69 */
-const CACHE_NAME = 'mujic-pwa-v13.6.2';
+const CACHE_NAME = 'mujic-pwa-v13.7.0';
 const API_CACHE = 'mujic-api-v3';
 const ART_CACHE = 'mujic-art-v3';
 const CONFIG_CACHE = 'mujic-config-v1';
@@ -19,14 +19,14 @@ const MAX_MEDIA_IMAGE_ENTRIES = 1200;
 const MAX_MEDIA_IMAGE_BYTES = 160 * 1024 * 1024;
 const APP_SHELL = [
   './', './index.html', './VERSION', './manifest.webmanifest',
-  './css/app.css', './css/native-ux.css', './css/settings.css', './css/online-workspace.css', './css/mini-player.css',
-  './js/vendor-loader.js', './js/core.js', './js/storage.js', './js/backend-config.js', './js/module-loader.js',
+  './css/app.css', './css/native-ux.css', './css/settings.css', './css/online-workspace.css', './css/mini-player.css', './css/wrapped.css',
+  './js/vendor-loader.js', './js/core.js', './js/storage.js', './js/wrapped-log.js', './js/backend-config.js', './js/module-loader.js',
   './js/lyrics.js', './js/online-provider.js', './js/dialogs.js', './js/player.js', './js/library.js',
   './js/ui.js', './js/ui-settings.js', './js/ui-library.js', './js/ui-search.js', './js/ui-lyrics.js', './js/ui-history.js',
   './js/ui-player.js', './js/track-actions.js', './js/pip.js', './js/ui-events.js', './js/mini-player.js', './js/keyboard.js', './js/onboarding.js',
   './js/native-ux.js', './js/app.js',
   './js/online-cache.js', './js/online-lyrics.js', './js/online-recommendations.js', './js/online-downloader.js',
-  './js/discovery-catalog-data.js', './js/online-workspace.js', './js/lyrics-share.js',
+  './js/discovery-catalog-data.js', './js/online-workspace.js', './js/lyrics-share.js', './js/wrapped.js',
   './data/discovery-catalog.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './icons/mujic-wordmark-static.webp', './icons/mujic-wordmark.webp'

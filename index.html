@@ -118,10 +118,16 @@
                     </div>
                     <div class="home-actions" aria-label="Home actions">
                         <button class="icon-btn home-action-btn" data-action="click-file-input" aria-label="Add music" title="Add music"><span class="material-symbols-rounded">add</span></button>
+                        <button class="icon-btn home-action-btn" data-action="open-wrapped" aria-label="Your Wrapped" title="Wrapped"><span class="material-symbols-rounded">auto_awesome</span></button>
                         <button class="icon-btn home-action-btn" data-action="show-history" aria-label="Listening history" title="History"><span class="material-symbols-rounded">history</span></button>
                     </div>
                 </div>
                 
+                <button type="button" class="wrapped-banner" id="wrapped-banner" data-action="open-wrapped" hidden>
+                    <span class="wrapped-banner-art" aria-hidden="true"><span class="material-symbols-rounded">auto_awesome</span></span>
+                    <span class="wrapped-banner-copy"><strong>Your <span data-wrapped-banner-year>2026</span> Wrapped is ready</strong><span>See your year in music · share it in 4 styles</span></span>
+                    <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+                </button>
                 <div id="home-empty-state" class="empty-state" style="display: none;">
                     <svg class="empty-icon" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="46" r="8"/><circle cx="46" cy="40" r="8"/><path d="M28 46V16l26-6v30"/></svg>
                     <div class="empty-title">Your library is empty</div>
@@ -225,7 +231,7 @@
                         <div class="home-title-row"><h1 class="home-title">Home</h1><button type="button" class="workspace-toggle-mini" data-action="toggle-playback-mode" data-mode-target="offline" aria-label="Switch to offline music" title="Switch music mode" aria-pressed="true"><span class="workspace-toggle-track"><span class="workspace-toggle-thumb"></span></span><span class="workspace-toggle-beta" aria-hidden="true"></span></button></div>
                         <div class="home-greeting" id="online-greeting-text">Good evening</div>
                     </div>
-                    <div class="home-actions" aria-label="Home actions"><button class="icon-btn home-action-btn" data-action="online-create-playlist" aria-label="New playlist" title="New playlist"><span class="material-symbols-rounded">add</span></button><button class="icon-btn home-action-btn" data-action="switch-view" data-view="online-history" aria-label="Listening history" title="History"><span class="material-symbols-rounded">history</span></button></div>
+                    <div class="home-actions" aria-label="Home actions"><button class="icon-btn home-action-btn" data-action="open-wrapped" aria-label="Your Wrapped" title="Wrapped"><span class="material-symbols-rounded">auto_awesome</span></button><button class="icon-btn home-action-btn" data-action="online-create-playlist" aria-label="New playlist" title="New playlist"><span class="material-symbols-rounded">add</span></button><button class="icon-btn home-action-btn" data-action="switch-view" data-view="online-history" aria-label="Listening history" title="History"><span class="material-symbols-rounded">history</span></button></div>
                 </header>
                 <nav class="online-jump" aria-label="Jump to a section">
                     <button type="button" class="online-jump-chip" data-action="online-jump" data-target="online-shelf-quick-wrap">Quick Picks</button>
@@ -755,6 +761,18 @@
                 </div>
 
                 <div class="settings-section">
+                    <h2 class="section-title">Wrapped</h2>
+                    <div class="settings-row keep-desc">
+                        <div class="settings-text"><div class="settings-label">Your Wrapped</div><div class="settings-desc">Your year in music as a shareable story, modelled on Spotify Wrapped.</div></div>
+                        <div class="settings-control-group"><button class="btn" data-action="open-wrapped" type="button">Open</button></div>
+                    </div>
+                    <div class="settings-row keep-desc">
+                        <div class="settings-text"><div class="settings-label">Wrapped style</div><div class="settings-desc">Contour (2026), Mixtape (2025), Full Volume (2024) or Classic. You can also switch inside the story.</div></div>
+                        <div class="settings-control-group"><div class="apple-select-wrapper"><select class="settings-control" data-wrapped-pref="style" aria-label="Wrapped style"><option value="contour">Contour · 2026</option><option value="mixtape">Mixtape · 2025</option><option value="volume">Full Volume · 2024</option><option value="classic">Classic · 2020–21</option></select></div></div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
                     <h2 class="section-title">Data Export</h2>
                     <div class="settings-row keep-desc">
                         <div class="settings-text"><div class="settings-label">Export Settings</div><div class="settings-desc">Save preferences as JSON</div></div>
@@ -1162,6 +1180,7 @@
     <script defer src="./js/vendor-loader.js"></script>
     <script defer src="./js/core.js"></script>
     <script defer src="./js/storage.js"></script>
+    <script defer src="./js/wrapped-log.js"></script>
     <script defer src="./js/backend-config.js"></script>
     <script defer src="./js/module-loader.js"></script>
     <script defer src="./js/lyrics.js"></script>

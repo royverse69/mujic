@@ -1,5 +1,21 @@
 # Changelog
 
+## 13.7.0
+
+**New: Wrapped** — your year in music as a full-screen, shareable story modelled on Spotify Wrapped 2026, with four selectable looks.
+- **Four styles** (switch live inside the story, or in Settings → Library & Listening → Wrapped): *Contour* (2026: globe + topographic lines that react to the audio that is playing), *Mixtape* (2025), *Full Volume* (2024, with live equaliser bars) and *Classic* (2020–21 flat duotone).
+- **Cards**: intro, first song of the year, minutes listened, top song, top songs, top artist, top artists, top albums, top genres, listening age, listening clock (peak hour, active days, streak), Sound Status, Your Year as a Book, five top-artist trading cards and a summary card. Cards that need data you don't have (e.g. genre, release year) are skipped.
+- **Share**: every card exports as a 1080×1920 PNG, identical to what you see. *Share* uses the system share sheet where available, otherwise the image is saved and a caption is copied. *Save* always downloads the PNG.
+- Works for both your own library and streaming. Story controls: tap/click right or left, hold to pause, swipe down or Esc to close, arrow keys, visible pause button; honours reduced-motion and low-end mode.
+- Entry points: Home header (both workspaces), a Home banner during Nov–Jan, and Settings.
+- Spotify logo: the cards use `icons/Spotify Logo - White.png` / `Spotify Logo - Black.png` (the same files the lyric share card already uses) and fall back to a drawn mark when those files are absent.
+- Not included because they need Spotify's servers or other users: Audio Twin, Listening Place, Wrapped Party. Time Machine appears once you have more than one year of data.
+
+**Under the hood**
+- `js/wrapped-log.js` (always loaded, ~9 KB) keeps compact per-year aggregates in `localStorage` (`mujic-wrapped-log-v1`) for offline and streaming plays. It never touches play history, play stats or the streaming taste profile. On first run it seeds from existing streaming data (attributed to the current year, since that data has no timestamps); older offline plays are merged from play history once, when Wrapped is first opened.
+- `js/wrapped.js` and `css/wrapped.css` load on demand, so startup cost is unchanged.
+- "Wipe Library" also clears the Wrapped log. Service worker cache bumped to `mujic-pwa-v13.7.0`.
+
 ## 13.6.2
 
 **Startup and "loading screen"**

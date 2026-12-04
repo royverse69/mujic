@@ -46,7 +46,7 @@
                     {id:'appearance', title:'UI & Customization', description:'Theme, accent, corners, motion', icon:'palette', headings:['Appearance']},
                     {id:'player', title:'Player & Audio', description:'Playback, audio, shortcuts', icon:'graphic_eq', headings:['Player','Playback','Playback Effects','Keyboard Shortcuts']},
                     {id:'lyrics', title:'Lyrics', description:'Sources and display', icon:'lyrics', headings:['Lyrics Providers','Lyrics Display']},
-                    {id:'library', title:'Library & Listening', description:'Sorting, stats, files', online:'Library, stats, offline cache', icon:'library_music', headings:['Library','Streaming Library','Your Listening','Streaming Listening','Data Export','Storage','Streaming Cache']},
+                    {id:'library', title:'Library & Listening', description:'Sorting, stats, files', online:'Library, stats, offline cache', icon:'library_music', headings:['Library','Streaming Library','Your Listening','Streaming Listening','Wrapped','Data Export','Storage','Streaming Cache']},
                     {id:'app', title:'App & About', description:'Install, privacy, about', icon:'apps', headings:['App','Extras','Privacy','About Mujic','Change & Update Log']}
                 ];
                 const pages = document.createElement('div'); pages.id = 'settings-pages';

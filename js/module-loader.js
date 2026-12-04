@@ -4,6 +4,7 @@
     let onlinePromise = null;
     let onlineCssPromise = null;
     let lyricsSharePromise = null;
+    let wrappedPromise = null;
     const loadScript = src => new Promise((resolve, reject) => {
         const url = new URL(src, document.baseURI).href;
         const existing = [...document.scripts].find(script => script.src === url);
@@ -63,6 +64,20 @@
         });
         return lyricsSharePromise;
     };
-    window.MujicModules = { ensureOnline, ensureLyricsShare };
+    const ensureWrapped = () => {
+        if (window.Wrapped) return Promise.resolve(true);
+        if (wrappedPromise) return wrappedPromise;
+        const css = new Promise(resolve => {
+            if (document.querySelector('link[data-mujic-wrapped-css]')) { resolve(); return; }
+            const link = document.createElement('link');
+            link.rel = 'stylesheet'; link.href = './css/wrapped.css'; link.dataset.mujicWrappedCss = '1';
+            link.onload = resolve; link.onerror = () => { link.remove(); resolve(); }; // unstyled is better than blocked
+            document.head.appendChild(link);
+        });
+        wrappedPromise = Promise.all([css, loadScript('./js/wrapped.js')]).then(() => true)
+            .catch(error => { wrappedPromise = null; throw error; });
+        return wrappedPromise;
+    };
+    window.MujicModules = { ensureOnline, ensureLyricsShare, ensureWrapped };
 })();
 
